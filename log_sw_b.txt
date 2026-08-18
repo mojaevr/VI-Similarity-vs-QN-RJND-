@@ -1,0 +1,11 @@
+[h=1 s=0] local beta=0.0478  T@tol=24485  scal@tol=3.01e+08  nres_end=1.00e-03  1441s
+[h=1 s=1] local beta=0.0344  T@tol=17248  scal@tol=2.12e+08  nres_end=1.00e-03  1085s
+[h=1 s=2] local beta=0.0448  T@tol=22794  scal@tol=2.8e+08  nres_end=1.00e-03  834s
+[h=1 s=3] local beta=0.0641  T@tol=None  scal@tol=--  nres_end=1.12e-03  1451s
+[h=1 s=4] local beta=0.0447  T@tol=22745  scal@tol=2.8e+08  nres_end=1.00e-03  1094s
+[h=0.75 s=0] local beta=0.0299  T@tol=14870  scal@tol=1.83e+08  nres_end=1.00e-03  698s
+[h=0.75 s=1] local beta=0.0234  T@tol=11452  scal@tol=1.41e+08  nres_end=1.00e-03  497s
+[h=0.75 s=2] local beta=0.0588  T@tol=None  scal@tol=--  nres_end=1.02e-03  779s
+[h=0.75 s=3] local beta=0.0852  T@tol=None  scal@tol=--  nres_end=1.51e-03  742s
+[h=0.75 s=4] local beta=0.0243  T@tol=11924  scal@tol=1.47e+08  nres_end=1.00e-03  296s
+done

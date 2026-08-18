@@ -1,0 +1,5 @@
+exact        T=   38 nres=7.578e-04 gap=1.2467e-05 scal=5.796e+07
+exact-lazy5  T=   39 nres=6.609e-04 gap=1.0816e-05 scal=1.258e+07
+cold         T=   28 nres=9.242e-05 gap=1.5398e-06 scal=6.088e+05
+hybrid       T=   28 nres=8.907e-05 gap=1.4840e-06 scal=6.027e+05
+local        T= 2589 nres=9.996e-04 gap=1.6678e-05 scal=3.184e+07

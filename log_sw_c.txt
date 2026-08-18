@@ -1,0 +1,6 @@
+[h=0 s=0] msec  beta=0.0055  T@tol=5220  scal@tol=6.42e+07  nres_end=1.00e-03  523s
+[h=0 s=1] msec  beta=0.0063  T@tol=5992  scal@tol=7.37e+07  nres_end=1.00e-03  688s
+[h=0 s=2] msec  beta=0.0058  T@tol=5569  scal@tol=6.85e+07  nres_end=1.00e-03  364s
+[h=0 s=3] msec  beta=0.0047  T@tol=4512  scal@tol=5.55e+07  nres_end=1.00e-03  286s
+[h=0 s=4] msec  beta=0.0044  T@tol=4190  scal@tol=5.15e+07  nres_end=1.00e-03  273s
+done

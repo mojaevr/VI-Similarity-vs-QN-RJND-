@@ -1,0 +1,38 @@
+a9a (32561, 123)  L1=0.3491
+[h=0 s=0] msec beta=0.0055 nres=1.52e-01 T@tol=None 3s
+[h=0 s=1] msec beta=0.0063 nres=1.73e-01 T@tol=None 3s
+[h=0 s=2] msec beta=0.0058 nres=1.61e-01 T@tol=None 3s
+[h=0 s=3] msec beta=0.0047 nres=1.32e-01 T@tol=None 4s
+[h=0 s=4] msec beta=0.0044 nres=1.23e-01 T@tol=None 5s
+[h=0.25 s=0] msec beta=0.0110 nres=2.97e-01 T@tol=None 4s
+[h=0.25 s=1] msec beta=0.0143 nres=3.86e-01 T@tol=None 4s
+[h=0.25 s=2] msec beta=0.0328 nres=5.01e-01 T@tol=None 4s
+[h=0.25 s=3] msec beta=0.0101 nres=2.75e-01 T@tol=None 4s
+[h=0.25 s=4] msec beta=0.0243 nres=4.83e-01 T@tol=None 4s
+[h=0.5 s=0] msec beta=0.0303 nres=4.95e-01 T@tol=None 4s
+[h=0.5 s=1] msec beta=0.0225 nres=4.80e-01 T@tol=None 4s
+[h=0.5 s=2] msec beta=0.0523 nres=5.54e-01 T@tol=None 4s
+[h=0.5 s=3] msec beta=0.0205 nres=4.76e-01 T@tol=None 4s
+[h=0.5 s=4] msec beta=0.0676 nres=6.06e-01 T@tol=None 4s
+[h=0.75 s=0] msec beta=0.0299 nres=4.94e-01 T@tol=None 3s
+[h=0.75 s=1] msec beta=0.0234 nres=4.81e-01 T@tol=None 3s
+[h=0.75 s=2] msec beta=0.0588 nres=5.75e-01 T@tol=None 3s
+[h=0.75 s=3] msec beta=0.0852 nres=6.73e-01 T@tol=None 4s
+[h=0.75 s=4] msec beta=0.0243 nres=4.83e-01 T@tol=None 24s
+[h=1 s=0] msec beta=0.0478 nres=5.40e-01 T@tol=None 70s
+[h=1 s=1] msec beta=0.0344 nres=5.05e-01 T@tol=None 22s
+[h=1 s=2] msec beta=0.0448 nres=5.32e-01 T@tol=None 22s
+[h=1 s=3] msec beta=0.0641 nres=5.93e-01 T@tol=None 35s
+[h=1 s=4] msec beta=0.0447 nres=5.31e-01 T@tol=None 72s
+[fix h=0] msec beta=0.0049 nres=1.37e-01
+[fix h=0.5] msec beta=0.0049 nres=1.37e-01
+[fix h=1] msec beta=0.0049 nres=1.37e-01
+[edir h=0] local    e_dir med=1.338e-03  e_op med=5.486e-03  73s
+[edir h=0] damped   e_dir med=8.397e-04  e_op med=5.326e-03  85s
+[edir h=0] msec     e_dir med=1.013e-03  e_op med=7.066e-03  83s
+[edir h=0] hybrid   e_dir med=7.989e-06  e_op med=7.288e-03  160s
+[edir h=1] local    e_dir med=2.261e-02  e_op med=4.725e-02  173s
+[edir h=1] damped   e_dir med=9.713e-03  e_op med=4.052e-02  201s
+[edir h=1] msec     e_dir med=1.356e-02  e_op med=6.178e-02  80s
+[edir h=1] hybrid   e_dir med=5.782e-06  e_op med=6.271e-02  1224s
+done

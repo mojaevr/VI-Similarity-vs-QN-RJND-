@@ -1,0 +1,5 @@
+w8a L1=0.2805
+w8a L1=0.2805
+[w8a h=0] local T=20000  nres@45=0.1522 -> nres@T=0.0010 (min 0.0010 at 8534)  scal=2.56e+08  2312s
+[w8a h=0] msec  T=20000  nres@45=0.1565 -> nres@T=0.0010 (min 0.0010 at 17245)  scal=5.17e+08  4912s
+done w8a

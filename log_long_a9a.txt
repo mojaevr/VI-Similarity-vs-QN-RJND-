@@ -1,0 +1,5 @@
+[a9a h=0] local T=5341  nres@45=0.0781 -> nres@T=0.0005 (min 0.0005 at 5341)  scal=6.57e+07  115s
+[a9a h=0] msec  T=5341  nres@45=0.1516 -> nres@T=0.0010 (min 0.0010 at 5341)  scal=6.57e+07  173s
+[a9a h=1] local T=5341  nres@45=0.4821 -> nres@T=0.0046 (min 0.0046 at 5341)  scal=6.57e+07  114s
+[a9a h=1] msec  T=5341  nres@45=0.5404 -> nres@T=0.0096 (min 0.0096 at 5341)  scal=6.57e+07  168s
+done a9a
