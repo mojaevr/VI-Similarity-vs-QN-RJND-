@@ -42,28 +42,6 @@ evaluation and the communication counters.  `problems.py` holds the three
 instances.  No number in Section 6 is typed by hand: `fill.py` substitutes every
 one of them from the result files and reports any placeholder left unresolved.
 
-## What changed in this revision
-
-* **Residual prior.**  The uncertified quasi-Newton baseline is the *projected
-  least-norm multisecant* matrix `B = Pi_Gamma(Y S^+)` (`mode='msec'` in
-  `core.viji`), computed by rank-revealing SVD.  `mode='damped'` (residual damped
-  L-Broyden, Lemma 10) is still implemented and still run by `run_i2.py` and
-  `run_a9a_add.py`, but as of round 3 it is not reported in Section 6: it is not
-  a contribution of the paper and the point of 6.3 is made without it.
-* **Dual gap.**  `core.dual_gap` evaluates `sup_u <F(z), z-u>` in closed form
-  from the support function of Z.  For monotone F it upper bounds the Minty gap,
-  so the compensated plot `Gap * T^{3/2}` verifies the rate theorems from above.
-* **Rate study.**  `run_rate.py` uses a merely monotone variant of I3
-  (`ev_lo = 0.05`); on a strongly monotone instance the observed decay is linear
-  and an exponent measured there is uninformative.
-* **Inner solver.**  `viji(..., inner_max, inner_cap, self_bisect, self_slack)`
-  controls the inner budget; `model_delta='self'` sets the model level at the
-  smallest value admitted by the certificate instead of the fixed envelope.
-* **Operator fast path.**  `RobustLogistic._op` no longer materialises
-  `U = A + r` (a dense `N x d` array per call).  The result is identical to
-  `2.7e-15` and about five times faster, which is what makes the `w8a`
-  first-order baseline affordable.
-
 ## Diagnostics used in the text but not needed to rebuild the figures
 
 * `res_edir.json`, `res_edir_i3.json` -- realized directional Jacobian error;
