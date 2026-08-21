@@ -17,7 +17,7 @@ pair, which is what a panel encoding something else in the dash pattern needs.
 
 STY = {
     'extragradient': dict(color='#666666', ls=(0, (1, 1.4)), marker='v',
-                          label=r'Extragradient, $\alpha=1/L_F$'),
+                          label=r'Extragradient, $\alpha=1/L_0$'),
     'exact':         dict(color='#000000', ls='-', marker='o',
                           label='Exact-J'),
     'exact-lazy5':   dict(color='#8c8c8c', ls=(0, (5, 2)), marker='s',
