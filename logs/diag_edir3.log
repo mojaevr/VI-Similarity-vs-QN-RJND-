@@ -1,0 +1,9 @@
+[edir3 beta=0.2] local    e_dir med=7.275e-02 nres_end=4.4966e-02
+[edir3 beta=0.2] damped   e_dir med=3.006e-02 nres_end=8.3906e-02
+[edir3 beta=0.2] msec     e_dir med=5.854e-03 nres_end=8.3909e-02
+[edir3 beta=0.2] hybrid   e_dir med=1.969e-04 nres_end=8.9348e-03
+[edir3 beta=0.4] local    e_dir med=1.463e-01 nres_end=8.3946e-02
+[edir3 beta=0.4] damped   e_dir med=6.266e-02 nres_end=1.5566e-01
+[edir3 beta=0.4] msec     e_dir med=2.236e-02 nres_end=1.5566e-01
+[edir3 beta=0.4] hybrid   e_dir med=7.331e-04 nres_end=1.2160e-02
+done edir3

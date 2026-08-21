@@ -1,0 +1,11 @@
+I1  p=100  M=8  L1=1.500e-03  D=40.0  |A|op=1.999  L_F=2.013  beta=9.951
+    EG c=0.5   gamma=0.2484  T@tol=None    nres_end=1.018e-05
+    EG c=1.0   gamma=0.4967  T@tol=None    nres_end=5.071e-06
+    EG c=2.0   gamma=0.9935  T@tol=None    nres_end=8.757e-01
+    EG c=3.0   gamma=1.49  T@tol=None    nres_end=1.122e+00
+    EG c=4.0   gamma=1.987  T@tol=None    nres_end=1.000e+00
+    EG c=6.0   gamma=2.98  T@tol=None    nres_end=1.000e+00
+    EG c=8.0   gamma=3.974  T@tol=None    nres_end=1.000e+00
+    EG c=12.0  gamma=5.961  T@tol=None    nres_end=1.000e+00
+extragradient  nres_end=5.071e-06  T@1e-4=20281  scal@1e-4=32449600  Q=0  225s
+done

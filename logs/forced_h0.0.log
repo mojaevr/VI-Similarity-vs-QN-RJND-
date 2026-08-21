@@ -1,0 +1,21 @@
+[forced h=0 s=0] cold         forced@None capped@29 tol@28
+[forced h=0 s=0] hybrid       forced@None capped@29 tol@28
+[forced h=0 s=0] cold-self    forced@None capped@42 tol@34
+[forced h=0 s=0] hybrid-self  forced@None capped@42 tol@34
+[forced h=0 s=1] cold         forced@39 capped@28 tol@26
+[forced h=0 s=1] hybrid       forced@None capped@28 tol@26
+[forced h=0 s=1] cold-self    forced@None capped@42 tol@34
+[forced h=0 s=1] hybrid-self  forced@None capped@42 tol@34
+[forced h=0 s=2] cold         forced@43 capped@28 tol@27
+[forced h=0 s=2] hybrid       forced@43 capped@28 tol@27
+[forced h=0 s=2] cold-self    forced@None capped@42 tol@34
+[forced h=0 s=2] hybrid-self  forced@None capped@42 tol@34
+[forced h=0 s=3] cold         forced@None capped@29 tol@28
+[forced h=0 s=3] hybrid       forced@None capped@29 tol@28
+[forced h=0 s=3] cold-self    forced@None capped@42 tol@34
+[forced h=0 s=3] hybrid-self  forced@None capped@42 tol@34
+[forced h=0 s=4] cold         forced@None capped@30 tol@29
+[forced h=0 s=4] hybrid       forced@None capped@30 tol@29
+[forced h=0 s=4] cold-self    forced@None capped@42 tol@34
+[forced h=0 s=4] hybrid-self  forced@None capped@42 tol@34
+done forced

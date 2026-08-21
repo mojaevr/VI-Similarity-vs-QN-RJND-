@@ -1,0 +1,30 @@
+I1 jac vs finite differences                         1.398e-10
+I1 jvp vs J h                                        0.000e+00
+I1 F = sum w_i F_i                                   6.661e-16
+I1 -lambda_min(sym jac)                              -0.000e+00
+I1 beta_sim (exact)                                  9.951e+00
+I3 jac vs finite differences                         2.873e-10
+I3 jac1 vs finite differences                        2.992e-10
+I3 F = sum w_i F_i                                   4.441e-16
+I3 sup ||grad G|| - beta                             0.000e+00
+I3 -lambda_min(sym jac)                              -8.215e-01
+a9a loaded (32561, 123) in 0.1s  classes=[-1.  1.]
+I2 jac vs finite differences                         2.948e-11
+I2 jvp vs J h                                        4.129e-16
+I2 F  = sum w_i F_i                                  1.457e-16
+I2 jac = sum w_i jac_i                               1.717e-16
+I2 -lambda_min(sym jac)                              1.229e-16
+I2 ||jac F_1 - jac F||_op at z                       6.243e-03
+  (I2 jacobian time 0.7s for the finite-difference check)
+  I2 global jacobian: 7 ms
+  I2 global jvp:      3.7 ms
+  I2 global operator: 1.4 ms
+
+  h   beta_sim(server, probe z)   class balance spread
+  0.00   0.0086                    0.240-0.241
+  0.25   0.0289                    0.240-0.241
+  0.50   0.0557                    0.240-0.241
+  0.75   0.0918                    0.240-0.241
+  1.00   0.1163                    0.240-0.241
+natural map: monotone in eta (violation)             0.000e+00
+natural map: r(eta)/eta antimonotone (violation)     1.865e-14

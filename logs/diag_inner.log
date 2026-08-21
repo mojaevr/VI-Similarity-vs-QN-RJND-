@@ -1,0 +1,9 @@
+[inner beta=0.1] exact        ok=0.340
+[inner beta=0.4] exact        ok=0.340
+[inner beta=0.1] local        ok=0.362
+[inner beta=0.4] local        ok=0.907
+[inner beta=0.1] hybrid       ok=1.000
+[inner beta=0.4] hybrid       ok=1.000
+[inner beta=0.1] hybrid-self  ok=0.237
+[inner beta=0.4] hybrid-self  ok=0.223
+done inner

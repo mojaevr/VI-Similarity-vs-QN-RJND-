@@ -1,0 +1,142 @@
+\section{Numerical study}
+\label{sec:experiments}
+
+\noindent
+The study tests four statements, each of which can fail: that curvature is worth
+communicating; that the certificate of Theorem~\ref{thm:main} replaces matrix
+payload by $q_k\ll p$ global products; that the measured similarity radius
+predicts what a free local surrogate costs, as Corollary~\ref{cor:local} asserts,
+while the certified correction removes that dependence; and that the $\delta
+D^{2}/T$ term of \eqref{eq:known-rate} is attained.
+Appendix~\ref{app:reproducibility} carries the auxiliary instances, the protocol
+and every secondary measurement.
+
+\paragraph{Instance and methods.}
+\label{sec:instances}
+The instance is distributed robust logistic regression with a shared adversarial
+perturbation,
+\begin{equation}
+  \min_{\norm{w}\le R_w}\max_{\norm{r}\le R_r}\;
+  \tfrac1N\textstyle\sum_{j=1}^{N}
+  \log\bigl(1+e^{-b_jw^{\mathsf T}(a_j+r)}\bigr)-\tfrac{\gamma}{2}\norm{r}^2 ,
+  \label{eq:instance}
+\end{equation}
+on \texttt{a9a} ($p=2d=246$) and \texttt{w8a} ($p=600$) over $M=25$ nodes, with
+$R_w=1$, $R_r=1/4$ and $\gamma=R_w^2/4$, the smallest value for which
+\eqref{eq:instance} is monotone; it is not strongly monotone, $\mu=0$ exactly,
+and its Jacobian is nonsymmetric and $z$-dependent, so charging $Mp^2$ per
+refresh is not an artefact of the instance.  Class-balanced feature shards
+indexed by $h\in[0,1]$ set the heterogeneity --- \texttt{a9a} at five levels with
+five seeds, \texttt{w8a} at $h=0$ --- and the similarity radius
+$\widehat\beta_{\rm sim}$ of \eqref{eq:beta-hat} is measured on each partition
+rather than planted.
+
+All methods share the outer algorithm, the inner solver, the outer step
+\eqref{eq:outer-step} and the starting point, and differ only in the Jacobian
+surrogate substituted into the regularized model \eqref{eq:app-model}: the
+comparison is between ways of obtaining curvature, not between algorithms.  With
+$B_k=\Pi^{\mathrm F}_{\mathcal B_\Gamma}(Y_kS_k^\dagger)$ the projected
+multisecant prior \eqref{eq:history-prior} from free residual secant pairs and
+$C_{k,r}$ the correction \eqref{eq:Jkr} bought by the $r$ tests already failed at
+iteration $k$, the surrogates and their declared model levels are
+\begin{equation}
+  \underbrace{\nabla F(v_k)}_{\text{Exact-J},\;\delta=0},\;\;
+  \underbrace{\nabla F_1(v_k)}_{\text{Local-J},\;\delta=\beta},\;\;
+  \underbrace{\nabla F_1(v_k)+B_k}_{\text{uncertified},\;\bar\delta=\beta+\Gamma},\;\;
+  \underbrace{\nabla F_1(v_k)+B_k+C_{k,r}}_{\text{certified}} ,
+  \label{eq:surrogates}
+\end{equation}
+with $\Gamma=\beta$ throughout.  The certified pair is run with a cold and with a
+recycled prior, and each at that envelope $\bar\delta$, which is what
+Theorem~\ref{thm:main} requires, and at the level $\delta^{\rm dir}_k$ the
+accepted step certifies.  Extragradient on $F$ is the tuned first-order baseline,
+the one method with a fitted parameter.  Every count is taken at a fixed accuracy
+--- the normalized natural residual \eqref{eq:nres} of the ergodic output --- and
+never at a fixed horizon.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/convergence.eps}
+\caption{Residual \eqref{eq:nres} of the same runs against transmitted scalars
+(top) and accepted outer iterations (bottom), on (a) the least and (b) the most
+biased shard of \texttt{a9a} and (c) \texttt{w8a}.  Only the abscissa differs
+between the rows.  Every method is run to the tolerance, none to a common
+iteration count.}
+\label{fig:convergence}
+\end{figure}
+
+\begin{table}[t]
+\caption{Communication to reach $\operatorname{NRes}\le10^{-3}$: every method is
+run until it reaches the tolerance, so no entry is a horizon, and a parenthesized
+entry is the residual a run ends at when it does not reach it within its cap.
+Means over five seeds on \texttt{a9a}, one partition on \texttt{w8a}; the spread
+over seeds is at most 14\% for the certified rows and 67\%
+for the free ones.}
+\label{tab:tolerance}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\input{figures/tolerance_table.tex}
+\end{table}
+
+\paragraph{Communication at a fixed accuracy.}
+\label{sec:comm}
+On \texttt{a9a} at the least biased shard the certified method with the recycled
+prior reaches the tolerance with $5.72\cdot10^{5}$ scalars in 27.6 outer
+iterations, a factor 101 below the exact Jacobian, 54 below the
+cheapest free surrogate and 457 below the baseline, and with fewer
+synchronizations than Exact-J; on \texttt{w8a} the factor over Exact-J is
+196, growing with $p$ as Corollary~\ref{cor:bandwidth-factor} predicts,
+its hypothesis holding with room to spare at 1.37 global products per
+accepted iteration.  Both methods and the baseline are run at the step
+their analysis prescribes, and at that step the iteration counts are far apart:
+Exact-J needs 38 outer iterations on \texttt{a9a} against 21\,261 for
+the baseline, which does not reach the tolerance on \texttt{w8a} at all.  What
+the accounting adds is that the iteration count is not the cost.  One Jacobian
+refresh transmits $Mp^2=1.51\cdot10^{6}$ scalars against $2Mp$ for a first-order
+iteration, so it buys 124 of them on \texttt{a9a} and 301 on
+\texttt{w8a}; a first-order method that closed the iteration gap to within that
+factor would transmit less than the exact Jacobian despite being far slower per
+iteration, and one does: tuned over the grid of
+Appendix~\ref{app:reproducibility} the baseline reaches the tolerance in
+1\,463 iterations and $1.80\cdot10^{7}$ scalars, a factor 3.2 below the
+$5.80\cdot10^{7}$ of the exact Jacobian, while still needing 38.5 times its
+iterations.  This is the separation \eqref{eq:exact-comm} predicts and it is
+invisible in an iteration count; the certified method is below both throughout,
+by 101 over the exact Jacobian and 31 over the fitted
+baseline.
+
+\paragraph{What the certificate buys, and what a declared level costs.}
+A better prior makes an uncertified method worse: on \texttt{a9a} it lowers the
+median realized directional error of the bare local Jacobian from 0.023 to
+0.014 and costs 2.0 times the payload, while the certified method
+holds the same quantity at $9.9\cdot10^{-6}$.  A declared $\bar\delta$ is paid twice,
+regularizing the inner model \eqref{eq:app-model} with the factor $10$ and
+capping the outer step at $1/(27\bar\delta)$, and neither channel sees how
+accurate the prior is.  Accuracy is not the obstacle: at $h=0$ the local
+Jacobian is within 0.5\% of the global one in operator norm, and Local-J
+still needs
+2\,525 iterations against 27.6, its step saturated at
+$1/(27\widehat\beta_{\rm sim})=6.75$ from iteration 60 to the
+tolerance while the certified one passes $1.8\cdot10^{5}$.  A declared level is a
+floor that a better surrogate lowers but does not remove, so what Local-J pays is
+proportional to $\widehat\beta_{\rm sim}$ --- slope 1.04, $R^2=0.9999$
+over the 25 partitions --- while the certified methods vary by a factor
+1.4 over the same range.  This is the $\beta D^2/T$ term of
+\eqref{eq:local-rate} paid in communication, and $\widehat\beta_{\rm sim}$ is
+computable before a surrogate is chosen.
+
+\paragraph{The rate, and where the claim ends.}
+Compensating the measured gap by $T^{3/2}$ separates the two bounds: the $\delta
+D^2/T$ term of Theorem~\ref{thm:known-uniform} is attained --- Local-J and the
+certified method at the fixed envelope have exponents 1.23 and
+1.20, both below $3/2$ --- and disappears at the directional level,
+which lies outside the hypotheses of the theorem, so that this is an empirical
+finding and locates the gap a sharper analysis would have to close.  Instance~I1
+delimits the claim: there the residual curvature is full rank and unaligned with
+the directions visited, curvature is worth communicating --- Exact-J needs
+26 outer iterations for $\operatorname{NRes}\le10^{-4}$ against 20\,281
+for the baseline --- and it is the substitute that fails, spending the whole
+worst-case budget.  The certificate avoids matrix traffic when the residual
+curvature is compressible in the visited directions; it does not manufacture
+curvature that is not there.

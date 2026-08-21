@@ -1,0 +1,88 @@
+/Users/mozhaev.roman/Desktop/reproduction/problems.py:208: RuntimeWarning: divide by zero encountered in matmul
+  t = y * (Amat @ w + float(r @ w))
+/Users/mozhaev.roman/Desktop/reproduction/problems.py:208: RuntimeWarning: overflow encountered in matmul
+  t = y * (Amat @ w + float(r @ w))
+/Users/mozhaev.roman/Desktop/reproduction/problems.py:208: RuntimeWarning: invalid value encountered in matmul
+  t = y * (Amat @ w + float(r @ w))
+/Users/mozhaev.roman/Desktop/reproduction/problems.py:210: RuntimeWarning: divide by zero encountered in matmul
+  Fw = -(Amat.T @ gy + r * gy.sum()) / n + self.lam * w
+/Users/mozhaev.roman/Desktop/reproduction/problems.py:210: RuntimeWarning: overflow encountered in matmul
+  Fw = -(Amat.T @ gy + r * gy.sum()) / n + self.lam * w
+/Users/mozhaev.roman/Desktop/reproduction/problems.py:210: RuntimeWarning: invalid value encountered in matmul
+  Fw = -(Amat.T @ gy + r * gy.sum()) / n + self.lam * w
+/Users/mozhaev.roman/Desktop/reproduction/problems.py:197: RuntimeWarning: divide by zero encountered in matmul
+  t = y * (U @ w)
+/Users/mozhaev.roman/Desktop/reproduction/problems.py:197: RuntimeWarning: overflow encountered in matmul
+  t = y * (U @ w)
+/Users/mozhaev.roman/Desktop/reproduction/problems.py:197: RuntimeWarning: invalid value encountered in matmul
+  t = y * (U @ w)
+/Users/mozhaev.roman/Desktop/reproduction/problems.py:227: RuntimeWarning: divide by zero encountered in matmul
+  Ablk = (U.T * c) @ U / n
+/Users/mozhaev.roman/Desktop/reproduction/problems.py:227: RuntimeWarning: overflow encountered in matmul
+  Ablk = (U.T * c) @ U / n
+/Users/mozhaev.roman/Desktop/reproduction/problems.py:227: RuntimeWarning: invalid value encountered in matmul
+  Ablk = (U.T * c) @ U / n
+/Users/mozhaev.roman/Desktop/reproduction/problems.py:230: RuntimeWarning: divide by zero encountered in matmul
+  uc = (U.T @ c) / n
+/Users/mozhaev.roman/Desktop/reproduction/problems.py:230: RuntimeWarning: overflow encountered in matmul
+  uc = (U.T @ c) / n
+/Users/mozhaev.roman/Desktop/reproduction/problems.py:230: RuntimeWarning: invalid value encountered in matmul
+  uc = (U.T @ c) / n
+[a9a h=0 seed=1] beta_hat=0.0063 gap0=0.181254
+/Users/mozhaev.roman/Desktop/reproduction/core.py:83: RuntimeWarning: divide by zero encountered in matmul
+  return Fv + J @ s + (ETA * delta + 5.0 * L1 * np.linalg.norm(s)) * s
+/Users/mozhaev.roman/Desktop/reproduction/core.py:83: RuntimeWarning: overflow encountered in matmul
+  return Fv + J @ s + (ETA * delta + 5.0 * L1 * np.linalg.norm(s)) * s
+/Users/mozhaev.roman/Desktop/reproduction/core.py:83: RuntimeWarning: invalid value encountered in matmul
+  return Fv + J @ s + (ETA * delta + 5.0 * L1 * np.linalg.norm(s)) * s
+  exact         T@gap=33      scal@gap=50331600   gap_end=1.22e-04 3s
+  exact-lazy5   T@gap=33      scal@gap=10996200   gap_end=1.47e-04 2s
+  local         T@gap=285     scal@gap=3505500    gap_end=1.81e-04 13s
+/Users/mozhaev.roman/Desktop/reproduction/core.py:141: RuntimeWarning: divide by zero encountered in matmul
+  return proj_opnorm(Yn @ Sp, Gamma)
+/Users/mozhaev.roman/Desktop/reproduction/core.py:141: RuntimeWarning: overflow encountered in matmul
+  return proj_opnorm(Yn @ Sp, Gamma)
+/Users/mozhaev.roman/Desktop/reproduction/core.py:141: RuntimeWarning: invalid value encountered in matmul
+  return proj_opnorm(Yn @ Sp, Gamma)
+/Users/mozhaev.roman/Desktop/reproduction/core.py:124: RuntimeWarning: divide by zero encountered in matmul
+  return (U * np.minimum(s, Gamma)) @ Vt
+/Users/mozhaev.roman/Desktop/reproduction/core.py:124: RuntimeWarning: overflow encountered in matmul
+  return (U * np.minimum(s, Gamma)) @ Vt
+/Users/mozhaev.roman/Desktop/reproduction/core.py:124: RuntimeWarning: invalid value encountered in matmul
+  return (U * np.minimum(s, Gamma)) @ Vt
+/Users/mozhaev.roman/Desktop/reproduction/core.py:140: RuntimeWarning: divide by zero encountered in matmul
+  Sp = (Vt[keep].T * (1.0 / s[keep])) @ U[:, keep].T
+/Users/mozhaev.roman/Desktop/reproduction/core.py:140: RuntimeWarning: overflow encountered in matmul
+  Sp = (Vt[keep].T * (1.0 / s[keep])) @ U[:, keep].T
+/Users/mozhaev.roman/Desktop/reproduction/core.py:140: RuntimeWarning: invalid value encountered in matmul
+  Sp = (Vt[keep].T * (1.0 / s[keep])) @ U[:, keep].T
+  msec          T@gap=567     scal@gap=6974100    gap_end=1.81e-04 35s
+/Users/mozhaev.roman/Desktop/reproduction/problems.py:254: RuntimeWarning: divide by zero encountered in matmul
+  Ahw = (U.T @ (c * (U @ hw))) / n + self.lam * hw
+/Users/mozhaev.roman/Desktop/reproduction/problems.py:254: RuntimeWarning: overflow encountered in matmul
+  Ahw = (U.T @ (c * (U @ hw))) / n + self.lam * hw
+/Users/mozhaev.roman/Desktop/reproduction/problems.py:254: RuntimeWarning: invalid value encountered in matmul
+  Ahw = (U.T @ (c * (U @ hw))) / n + self.lam * hw
+/Users/mozhaev.roman/Desktop/reproduction/problems.py:255: RuntimeWarning: divide by zero encountered in matmul
+  uc = (U.T @ c) / n
+/Users/mozhaev.roman/Desktop/reproduction/problems.py:255: RuntimeWarning: overflow encountered in matmul
+  uc = (U.T @ c) / n
+/Users/mozhaev.roman/Desktop/reproduction/problems.py:255: RuntimeWarning: invalid value encountered in matmul
+  uc = (U.T @ c) / n
+/Users/mozhaev.roman/Desktop/reproduction/core.py:317: RuntimeWarning: divide by zero encountered in matmul
+  e = Jglob_s - J @ sk
+/Users/mozhaev.roman/Desktop/reproduction/core.py:317: RuntimeWarning: overflow encountered in matmul
+  e = Jglob_s - J @ sk
+/Users/mozhaev.roman/Desktop/reproduction/core.py:317: RuntimeWarning: invalid value encountered in matmul
+  e = Jglob_s - J @ sk
+/Users/mozhaev.roman/Desktop/reproduction/core.py:337: RuntimeWarning: divide by zero encountered in matmul
+  Ru = Hu + ((J0 - J1) @ u if J1 is not None else 0.0)   # R_k u, recycled
+/Users/mozhaev.roman/Desktop/reproduction/core.py:337: RuntimeWarning: overflow encountered in matmul
+  Ru = Hu + ((J0 - J1) @ u if J1 is not None else 0.0)   # R_k u, recycled
+/Users/mozhaev.roman/Desktop/reproduction/core.py:337: RuntimeWarning: invalid value encountered in matmul
+  Ru = Hu + ((J0 - J1) @ u if J1 is not None else 0.0)   # R_k u, recycled
+  cold          T@gap=25      scal@gap=510450     gap_end=1.01e-04 2s
+  hybrid        T@gap=25      scal@gap=504300     gap_end=1.02e-04 2s
+  cold-self     T@gap=29      scal@gap=602700     gap_end=1.37e-04 6s
+  hybrid-self   T@gap=29      scal@gap=602700     gap_end=1.37e-04 6s
+done -> shards_gap/a9a_0.0_1.json

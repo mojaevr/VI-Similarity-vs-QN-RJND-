@@ -1,0 +1,327 @@
+\section{Numerical study}
+\label{sec:experiments}
+
+The experiments test three statements that the analysis makes and that can fail.
+First, that curvature is worth communicating at all: if a first-order method is
+competitive on an instance, no scheme for obtaining curvature cheaply can matter
+there.  Second, that the directional certificate of Theorem~\ref{thm:main}
+replaces matrix traffic, in the sense of Theorem~\ref{thm:communication}, which
+separates payload from synchronizations and therefore has to be checked in both
+units at a fixed accuracy.  Third, that the similarity radius of a real data
+partition, measured rather than planted, predicts the accuracy a free local
+surrogate can attain, as Corollary~\ref{cor:local} asserts, and that the
+certified correction removes that dependence.
+
+\subsection{Instances, methods and accounting}
+
+\paragraph{Main instance.}
+Distributed robust logistic regression with an adversarial perturbation shared
+by all nodes,
+\[
+  \min_{\norm{w}\le R_w}\max_{\norm{r}\le R_r}
+  \sum_{i=1}^{M}\frac{N_i}{N}\cdot\frac1{N_i}
+  \sum_{j\in\mathcal D_i}
+  \log\!\bigl(1+e^{-b_jw^{\mathsf T}(a_j+r)}\bigr)
+  +\frac{\lambda}{2}\norm{w}^2-\frac{\gamma}{2}\norm{r}^2 ,
+\]
+on the LIBSVM sets \texttt{a9a} ($N=32\,561$, $d=123$, $p=2d=246$) and
+\texttt{w8a} ($N=49\,749$, $d=300$, $p=600$), with $M=25$ nodes, $R_w=1$,
+$R_r=1/4$, $\lambda=0$ and $\gamma=R_w^2/4$, so that the operator is monotone
+but not strongly monotone.  Because $r$ is shared, every node carries the same
+variable $z=(w,r)$ and the local and global Jacobians are comparable objects.
+With $u_j=a_j+r$ and $\ell_j''$ the logistic weights,
+\[
+  \nabla F=
+  \begin{pmatrix}
+    \frac1N\sum_j\ell''_ju_ju_j^{\mathsf T}+\lambda I & \bar u_cw^{\mathsf T}-\bar g I\\[2pt]
+    -\bigl(\bar u_cw^{\mathsf T}-\bar gI\bigr)^{\mathsf T} & \gamma I-\bar c\,ww^{\mathsf T}
+  \end{pmatrix},
+\]
+which is nonsymmetric and whose weights depend on $z$; the Jacobian does not
+reduce to $z$-independent data statistics, so charging $Mp^2$ per refresh is not
+an artefact of the instance.  Features are normalized to $\norm{a_j}\le1$ once,
+before the data are split, and the weights are $N_i/N$, so the global problem is
+literally the same for every partition.
+
+Heterogeneity is produced by class-balanced feature shards.  For each class the
+objects are sorted along the leading principal direction of that class and cut
+into $M$ contiguous shards, assigned to clients at random; a parameter
+$h\in[0,1]$ interpolates, each client keeping a random fraction $h$ of its shard
+as a core while the remainder is pooled, shuffled and redistributed.  Every
+object is used exactly once, the local sample sizes stay equal and the global
+data set is unchanged, so $h$ moves the covariance structure of the shards and
+not their label composition, which stays within
+$@@I2BALLO@@$--$@@I2BALHI@@$.  We use $h\in\{0,\tfrac14,\tfrac12,\tfrac34,1\}$
+with five seeds on \texttt{a9a} and $h\in\{0,1\}$ on \texttt{w8a}.
+
+\paragraph{Auxiliary instances.}
+Two further instances isolate the regimes of the theory.  Instance~I1 is the
+cubic-regularized bilinear saddle point
+$\min_x\max_y\,y^{\mathsf T}(Ax-b)+\tfrac{\rho}{6}\norm{x}^3$ with
+$\rho=10^{-3}$, $p=100$, $A$ upper bidiagonal, whose nonzeros are split over
+$M=8$ workers; the server holds a $1/M$ fraction of the coupling, so
+$\beta=@@I1BETA@@$, of the order of $\norm{A}_{\op}$ itself.  It is the
+worst case for a residual surrogate.  Instance~I3 is the planted-similarity
+benchmark $F(z)=Az+\rho z^{\odot3}$ on $[-1,1]^p$ with
+$F_1=F-G$, $F_i=F+G/(M-1)$ and $G(z)=aE\tanh(z/a)$, $\norm{E}_{\op}=\beta$; the
+average is exactly $F$, so $\beta$ changes the server Jacobian and nothing else.
+It is used for the rate measurement, where a knob is needed.
+
+\paragraph{Methods.}
+All methods share the same outer algorithm and differ only in the curvature
+model, so the comparison is between ways of obtaining curvature and not between
+algorithms.  Extragradient on $F$ is the first-order baseline.  \emph{Exact-J}
+aggregates $\nabla F(v_k)$ at every iteration and \emph{Exact-J lazy} every fifth
+iteration; the lazy variant is the strongest honest baseline for a payload
+comparison.  \emph{Local-J} uses $J_k=\nabla F_1(v_k)$ with $\delta=\beta$, as in
+Corollary~\ref{cor:local}.  \emph{Residual multisecant} uses
+$J_k=\nabla F_1(v_k)+B_k$ with the projected least-norm multisecant prior
+\eqref{eq:history-prior} built from the free residual secants and no
+certificate; its pseudo-inverse is evaluated by a rank-revealing
+decomposition, since the normal-equation form is not computable in double
+precision once the memory becomes ill conditioned.  It is the natural
+quasi-Newton comparison, and unlike the Damped L-Broyden prior of
+Lemma~\ref{lem:damped} it satisfies the secant equations it is built from.  The
+two certified methods of Theorem~\ref{thm:main} are the cold variant ($B_k=0$)
+and the hybrid, whose prior is the same multisecant matrix extended by the
+recycled paid products.  The memory is $8$ on I1 and I3 and $20$ on
+\texttt{a9a} and \texttt{w8a}.
+
+\paragraph{Protocol and accounting.}
+Every run starts from $z_0=0$ and uses the same inner stopping rule.  The
+constants $L_1$ and $\beta$ are estimated once per instance and then frozen; no
+stepsize is tuned per partition, per seed or per method, so tuning cannot mask
+the effect of similarity.  We count $N_{\rm sync}$, $N_{\rm scal}$, $N_F$,
+$N_{\rm JVP}$ and $N_J$ separately as in Section~\ref{sec:setup}, and report the
+normalized natural residual of the ergodic output,
+\begin{equation}
+  \operatorname{NRes}(\tilde z_T)
+  =\frac{\norm{\tilde z_T-\Pi_{\Z}(\tilde z_T-\eta F(\tilde z_T))}}
+        {\norm{z_0-\Pi_{\Z}(z_0-\eta F(z_0))}},
+  \label{eq:nres}
+\end{equation}
+with a fixed $\eta$.  All quantities are reported at a fixed accuracy and not at
+a fixed outer horizon, since at a fixed horizon a method that takes shorter steps
+can appear cheaper merely because it has made less progress.  Curves show
+geometric means with two-sided $95\%$ Student-$t$ intervals in
+$\log_{10}\operatorname{NRes}$; counts and payloads use arithmetic means.  The
+similarity radius is not planted on the main instance but measured,
+\begin{equation}
+  \widehat\beta_{\rm sim}
+  =\max_{z\in\mathcal T}\norm{\nabla F_1(z)-\nabla F(z)}_{\op},
+  \label{eq:beta-hat}
+\end{equation}
+at $@@NCHK@@$ checkpoints $\mathcal T$ of a common high-accuracy reference
+trajectory, by exact singular value decomposition.  Jacobians used only for such
+diagnostics are excluded from the communication accounts.
+
+Every analytic object was checked against an independent computation: Jacobians
+against central differences ($\le3.6\cdot10^{-11}$ on the logistic instance,
+$\le2.1\cdot10^{-10}$ on I1 and I3), Jacobian--vector products against the
+assembled matrix ($\le3.3\cdot10^{-16}$), the finite-sum identities
+$F=\sum_iw_iF_i$ and $\nabla F=\sum_iw_i\nabla F_i$ ($\le2.1\cdot10^{-16}$),
+and the sign of $\lambda_{\min}$ of the symmetric part of $\nabla F$
+($7.6\cdot10^{-18}$, i.e.\ monotone and not strongly monotone).
+
+\subsection{Communication at a fixed accuracy}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/convergence_ci.eps}
+\caption{Residual against transmitted scalar coordinates at the least and the
+most biased server shard on \texttt{a9a} and on \texttt{w8a}.  All curves start
+from the single global operator reduction that establishes $F(z_0)$.  Colours are
+supplemented by distinct line styles and markers for grayscale readability.}
+\label{fig:convergence}
+\end{figure}
+
+Figure~\ref{fig:convergence} and Table~\ref{tab:tolerance} give the comparison.
+On \texttt{a9a} at the least biased shard, reaching
+$\operatorname{NRes}\le10^{-3}$ costs extragradient @@A9EGT@@ iterations and
+@@A9EGSCAL@@ transmitted scalars, Exact-J @@A9EXSCAL@@ over @@A9EXT@@ outer
+iterations, the lazy exact Jacobian @@A9LZSCAL@@, and the certified hybrid
+@@A9HYSCAL@@ in @@A9HYT@@ iterations: a factor @@A9RATEX@@ against the exact
+Jacobian, @@A9RATLZ@@ against its lazy version and @@A9EGRATSC@@ against the
+first-order baseline.  The certified method also uses fewer synchronizations than
+Exact-J (@@A9HYSYNC@@ against @@A9EXSYNC@@), so here the payload saving is not
+purchased with latency.  Curvature is therefore worth having, and it does not
+have to be communicated as a matrix.
+
+The \texttt{w8a} run repeats the comparison at $p=600$.  Reaching the same
+tolerance costs Exact-J @@W8EXSCAL@@ scalars and the certified hybrid
+@@W8HYSCAL@@, a factor @@W8RAT@@; the ratio of the exact-Jacobian payloads
+between \texttt{w8a} and \texttt{a9a} is @@W8VSA9@@ against $(600/246)^2$ times
+the ratio of iteration counts, which is the $p^2$ growth the accounting
+predicts and the reason the advantage grows with the dimension, as
+Corollary~\ref{cor:bandwidth-factor} states.  On the I3 dimension sweep the
+measured payload ratio $N_{\rm scal}^{\rm cert}/N_{\rm scal}^{\rm exact}$ agrees
+with the predicted $(2+Q_T/T)/(p+2)$ to four decimal places at every
+$p\in\{18,40,80,160\}$, the advantage over the full Jacobian growing from a
+factor @@DIMF18@@ to a factor @@DIMF160@@ with $Q_T/T\in[@@QTLO@@,@@QTHI@@]$.
+
+Neither free surrogate reaches the tolerance at any heterogeneity level.  This
+is the behaviour Corollary~\ref{cor:local} predicts, since their guarantee
+retains a $\delta D^2/T$ term that does not decay; what the experiment adds is
+that the residual quasi-Newton prior does not help, and the reason it does not.
+
+\begin{table}[t]
+\caption{Communication required to reach $\operatorname{NRes}\le10^{-3}$, with
+$95\%$ confidence intervals over five seeds on \texttt{a9a}.  A dash means the
+tolerance was not reached within the budget; the last column reports the
+residual actually attained.}
+\label{tab:tolerance}
+\centering
+\small
+\input{figures/tolerance_table.tex}
+\end{table}
+
+\subsection{Why the certificate, and not a better prior, is what pays}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/mechanism_rate.eps}
+\caption{(a) cumulative global products spent by the certified methods on
+\texttt{a9a}; filled markers mark the iteration at which
+$\operatorname{NRes}\le10^{-3}$ is reached, and the dotted line is one product
+per iteration.  (b) attainable accuracy against the \emph{measured} similarity
+radius \eqref{eq:beta-hat}, one point per partition.  (c) compensated gap on I3:
+a $T^{-3/2}$ law is a bounded curve, a surviving $\delta D^2/T$ term is a curve
+growing like $T^{1/2}$.}
+\label{fig:mechanism}
+\end{figure}
+
+Panel~(a) of Figure~\ref{fig:mechanism} shows where the payload of the certified
+method goes.  Up to the target accuracy the budget is essentially one global
+product per accepted iteration, @@QTLO@@ to @@QTHI@@ on the dimension sweep and
+@@A9QAVG@@ on \texttt{a9a} at $h=0$; the steep growth afterwards is the regime
+discussed at the end of this section, where the acceptance threshold has become
+comparable to the rounding error of the products.  This is the quantitative
+content of Theorem~\ref{thm:instance}: the budget is governed by the realized
+residual error and the length of the step, not by $p$, and $q_k\le p$ holds in
+every run reported here.  Recycling paid products into the next prior, as
+Theorem~\ref{thm:history-transport} allows, reduces the number of products by
+@@REDTLO@@ to @@REDTHI@@ on I3 as $\beta$ grows, and by under @@A9RED@@ on
+\texttt{a9a}, where the budget is concentrated in the last iterations and a
+prior built from earlier, longer steps is stale.
+
+The reason a prior alone cannot do the same is visible in the trajectories.  On
+\texttt{a9a} the residual multisecant prior and the Damped L-Broyden prior of
+Lemma~\ref{lem:damped} produce trajectories that agree to three significant
+figures --- $\operatorname{NRes}=@@MSECEND@@$ and $@@DAMPEND@@$ after $T=45$ at
+$h=0$ --- although the realized directional errors of the two priors differ,
+with medians @@EDIRMS@@ and @@EDIRDA@@ at $h=1$ against @@EDIRLOC@@ for the
+local Jacobian alone.  Both are worse than the local Jacobian alone
+(@@LOCALEND@@), and the certified method holds the same quantity at
+@@EDIRHYB@@, four orders lower.  The explanation is structural rather than
+numerical.  An uncertified method must declare a uniform envelope for the
+inexact-Jacobian oracle of Theorem~\ref{thm:known-uniform}; a residual prior of
+radius $\Gamma$ raises it from $\beta$ to $\bar\delta=\beta+\Gamma$ by
+\eqref{eq:H-envelope}, and that envelope enters the inner model
+\eqref{eq:app-model} multiplied by $\eta$ and the outer parameter through
+$\beta_k$, while the priors themselves differ in operator norm by at most
+$\Gamma$.  The declared envelope therefore dominates the difference between the
+priors, and their quality is invisible in the trajectory.  A prior is not useful
+in itself: what makes it useful is a mechanism that lets the model level be set
+by the realized directional error rather than by a worst-case radius, which is
+what the certificate of Theorem~\ref{thm:main} does.
+
+Panel~(b) is the data-driven counterpart of a $\beta$ sweep.  Over the
+@@NPART@@ partitions of \texttt{a9a} the measured radius \eqref{eq:beta-hat}
+ranges from @@BETALO@@ to @@BETAHI@@ as $h$ goes from $0$ to $1$, and the
+residual at which Local-J stalls grows with it: a log--log regression gives
+slope @@SLOPE@@ with $R^2=@@SLOPER2@@$, so the accuracy attainable by the free
+local surrogate is, to within the scatter, linear in the bias of the server
+shard, while the certified methods reach the tolerance at every partition.  This
+is the useful form of the statement, because $\widehat\beta_{\rm sim}$ is
+computable before committing to a surrogate.
+
+Two controls separate the effect of the server shard from heterogeneity in
+general.  Any method that uses only global information must be unaffected by the
+partition, since the weighted average reproduces the same $F$ and $\nabla F$:
+Exact-J and its lazy variant return identical iteration counts and identical
+payloads on all @@NPART@@ partitions, the spread being zero and not merely
+small.  And pinning node~$1$ to a stratified i.i.d.\ shard while making only the
+remaining workers heterogeneous pins $\widehat\beta_{\rm sim}$ at @@FIXBETA@@
+across $h\in\{0,\tfrac12,1\}$ and, with it, the residual of Local-J at
+@@FIXLOCAL@@, against the factor @@SWEEPSPREAD@@ it moves over the ordinary
+sweep.  Worker-to-worker heterogeneity by itself degrades nothing; the relevant
+quantity is the representativeness of the server shard.
+
+\subsection{The rate}
+
+Theorem~\ref{thm:main} states a $T^{-3/2}$ bound on the gap and
+Corollary~\ref{cor:local} a bound with an additional $\beta D^2/T$ term.  The two
+are separated by compensating the measured gap, that is by plotting
+$\Gap(\tilde z_T)\,T^{3/2}$: the first is a bounded curve, the second grows like
+$T^{1/2}$.  We evaluate the standard gap $\sup_{u\in\Z}\ip{F(\tilde z_T)}{\tilde
+z_T-u}$, available in closed form from the support function of $\Z$, which upper
+bounds the Minty gap \eqref{eq:gap} for monotone $F$; a decay verified for it
+therefore holds a fortiori for the quantity the theorems bound.
+
+Panel~(c) of Figure~\ref{fig:mechanism} reports it on I3, in the variant whose
+symmetric part is nearly singular, so that the instance is monotone and not
+strongly monotone as the theorems assume; on a strongly monotone instance the
+observed decay is linear and an exponent measured there would say nothing about
+the $T^{-3/2}$ law.  A window has to be fixed first.  The acceptance threshold
+$\tfrac{L_1}{2}\norm{s_k}^2$ shrinks cubically in the step, and once it falls
+below the double-precision resolution of the products neither the inner
+certificate nor the directional test can be evaluated; this happens beyond
+$T\approx@@RATEWIN@@$ for Exact-J and for the certified method, and beyond
+$T\approx@@RATEWIN2@@$ for the two methods that stall.  Exponents are therefore
+read on each method's own certified window.
+
+Local-J has measured exponent @@EXPLOC@@ and the certified method run with the
+fixed a priori envelope $\bar\delta$ has @@EXPENV@@, both still falling towards
+$1$ at the end of the window: the compensated curves grow like $T^{1/2}$, so the
+$\delta D^2/T$ term of Theorem~\ref{thm:known-uniform} is attained and is not an
+artefact of the analysis.  The certified method with the model level taken at the
+certified directional scale has exponent @@EXPSELF@@ and Exact-J @@EXPEX@@; their
+compensated curves decrease monotonically and stay below the constant
+$32L_1D^3$ of \eqref{eq:main-rate} by @@RATEMARGIN@@ orders of magnitude.  Two
+consequences should be stated plainly.  The bound of Theorem~\ref{thm:main} is
+far from tight on these instances; and it is the level of the regularization
+supplied to the inner model, not the certificate itself, that decides whether the
+$1/T$ term survives, since every accepted step satisfies
+\eqref{eq:directional-condition} in both variants.
+
+\subsection{Where the claim ends}
+
+\begin{table}[t]
+\caption{Instance I1, the worst case for a residual surrogate.  Communication
+required to reach $\operatorname{NRes}\le10^{-4}$; a dash means the tolerance was
+not reached within the budget.}
+\label{tab:premise}
+\centering
+\small
+\input{figures/premise_table.tex}
+\end{table}
+
+Table~\ref{tab:premise} reports instance~I1, where the residual curvature is
+full rank and unaligned with the directions the method visits.  There the exact
+Jacobian is worth about three orders of magnitude in outer iterations over
+extragradient, so curvature is emphatically worth communicating; but no
+communication-free surrogate converges, and the certified refinement spends
+essentially the whole worst-case budget, $q_k$ averaging @@I1QAVG@@ out of
+$p=100$.  Its payload then equals that of the full Jacobian while its
+synchronization count is about $p$ times larger, which is the obstruction of
+Appendix~\ref{app:lower} realized: the certificate is a way to avoid matrix
+traffic when the residual curvature is compressible in the visited directions,
+not a way to manufacture curvature that is not there.  This delimits the claim
+of the paper, and it is the reason the two instance families are reported
+together.
+
+Three further limitations should be recorded.  Only full participation and
+deterministic products are tested; partial participation would make the free
+residual secants noisy and lies outside the present analysis.  Latency and
+payload are not interchangeable, and on I1 the certified method uses about $p$
+times as many synchronizations as Exact-J for the same payload, so a system whose
+cost is dominated by synchronization would prefer the matrix there.  And the
+directional test is only as sharp as double precision allows: on
+\texttt{a9a} and \texttt{w8a} it is evaluated and passed at every accepted step
+until the run reaches $\operatorname{NRes}\approx10^{-6}$, after which
+$\tfrac{L_1}{2}\norm{s_k}^2$ is of the order of the rounding error of the
+products, the step is accepted without a decisive test, and the certified budget
+$q_k$ grows steeply, as panel~(a) of Figure~\ref{fig:mechanism} shows beyond the
+marked tolerance.  On I3 the same limit is reached at $T\approx@@RATEWIN@@$, where
+the inner certificate still holds at @@INNERFRAC@@ of iterations.  All accuracies
+reported above are attained inside that regime.

@@ -1,0 +1,5 @@
+# LIBSVM data: fetched by the commands at the top of README.md
+data/
+__pycache__/
+*.pyc
+.DS_Store

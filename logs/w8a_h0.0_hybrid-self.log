@@ -1,0 +1,4 @@
+w8a (49749, 300)  L1=0.2805  L_F=1.0625  p=600
+[h=0] beta_hat=0.0036
+  hybrid-self  nres=2.19e-06 T@tol=39 scal@tol=1950000 Q=186 261s
+done sweep

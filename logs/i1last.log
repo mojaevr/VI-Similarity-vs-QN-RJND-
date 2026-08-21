@@ -1,0 +1,15 @@
+[i1last] EG c=0.5   T_erg=None T_last=None last_end=1.42e-04
+[i1last] EG c=1     T_erg=20281 T_last=16601 last_end=2.96e-07
+[i1last] EG c=2     T_erg=None T_last=None last_end=2.43e+01
+[i1last] EG c=3     T_erg=None T_last=None last_end=2.81e+01
+[i1last] EG c=4     T_erg=None T_last=None last_end=2.82e+01
+[i1last] EG c=6     T_erg=None T_last=None last_end=2.82e+01
+[i1last] EG c=8     T_erg=None T_last=None last_end=2.82e+01
+[i1last] EG c=12    T_erg=None T_last=None last_end=2.82e+01
+[i1last] local        T_erg=None T_last=None erg_end=6.549e-01 last_end=9.639e-01
+[i1last] msec         T_erg=None T_last=None erg_end=8.975e-01 last_end=9.907e-01
+[i1last] damped       T_erg=None T_last=None erg_end=8.975e-01 last_end=9.907e-01
+[i1last] exact        T_erg=26 T_last=13 erg_end=1.843e-08 last_end=1.782e-12
+[i1last] hybrid       T_erg=None T_last=None erg_end=1.003e+00 last_end=2.666e+01
+[i1last] hybrid-self  T_erg=None T_last=None erg_end=9.840e-03 last_end=3.698e+00
+done i1last

@@ -8,6 +8,8 @@ Accounting conventions (manuscript, Sec. 3):
   * server is worker 1 (index 0); F_1, grad F_1 and local JVPs are free
   * a global operator value or a global JVP = 1 synchronisation, M p scalars
   * a global Jacobian                      = 1 synchronisation, M p^2 scalars
+  * NRes / gap evaluations are diagnostics: they are NOT communicated and are
+    counted separately, in Counter.nF_diag, so that the exclusion is auditable
 """
 import numpy as np
 
@@ -157,6 +159,7 @@ def damped_broyden(S, Y, m, Gamma):
 class Counter:
     def __init__(self):
         self.sync = self.scal = self.nF = self.nJVP = self.nJ = 0
+        self.nF_diag = 0            # operator values spent only on NRes / gap
 
     def op(self, M, p):
         self.sync += 1; self.scal += M * p; self.nF += 1
@@ -167,16 +170,19 @@ class Counter:
     def jac(self, M, p):
         self.sync += 1; self.scal += M * p * p; self.nJ += 1
 
+    def diag(self, n=1):
+        self.nF_diag += n
+
     def snap(self):
         return dict(sync=self.sync, scal=self.scal, nF=self.nF,
-                    nJVP=self.nJVP, nJ=self.nJ)
+                    nJVP=self.nJVP, nJ=self.nJ, nF_diag=self.nF_diag)
 
 
 # ----------------------------------------------------------------------------- VIJI
 def viji(prob, mode, T, L1, beta=None, Gamma=None, mem=8, lam_cap=1e6,
          refresh=1, max_jvp=None, diag_every=0, beta_rule='directional',
          model_delta='envelope', inner_max=600, self_bisect=10, self_slack=1.0,
-         inner_cap=0, tol=None, diag_stride=1):
+         inner_cap=0, tol=None, gtol=None, diag_stride=1, step_mult=1.0):
     """
     mode:
       'exact'  J = grad F(v)                        delta = 0        M p^2 per refresh
@@ -186,6 +192,18 @@ def viji(prob, mode, T, L1, beta=None, Gamma=None, mem=8, lam_cap=1e6,
       'cold'   certified refinement, B_k = 0
       'hybrid' certified refinement, recycled residual-QN prior
       'zero'   J = 0                                delta = L0       (first-order control)
+
+    beta_rule: 'directional' (default) or 'zero' -- the two readings of the
+      outer regularization parameter of a step satisfying (11); see the comment
+      at the step.  'envelope' makes the certified methods use the uniform
+      envelope in the outer step as well.
+
+    step_mult: multiplies the outer step (12), whose constant 27 comes from the
+      analysis and is not fitted.  It is 1 in every run the paper reports; the
+      grid is used only by `run_diag.py mult`, which measures what the second-
+      order methods would gain from the one fitted scalar the first-order
+      baseline is given, and therefore how much of the iteration comparison is
+      an artefact of that asymmetry.
 
     diag_stride: evaluate NRes and the dual gap only every diag_stride-th
       iteration (always on the first and the last).  Each of the three costs one
@@ -253,6 +271,7 @@ def viji(prob, mode, T, L1, beta=None, Gamma=None, mem=8, lam_cap=1e6,
 
         Uk = np.zeros((p, 0)); Ck = 0.0
         q_k = fails = 0
+        tau_k = np.inf              # min ||s_{k,r}|| over the FAILED candidates
         ratio0 = np.nan
         cap = p if max_jvp is None else min(p, max_jvp)
         certified = (mode in ('cold', 'hybrid'))
@@ -261,8 +280,14 @@ def viji(prob, mode, T, L1, beta=None, Gamma=None, mem=8, lam_cap=1e6,
             J = J0 + Ck
             dmod = dbar
             if model_delta == 'self':
-                # smallest admissible model level: fixed point of d = (L1/2)||x_d - v||,
-                # capped by the a-priori envelope dbar (bisection, warm-started)
+                # delta_k^dir: the smallest model level that its own inner
+                # solution certifies, i.e. the fixed point of
+                # d = (L1/2)||x_d - v||, capped by the a-priori envelope dbar
+                # (bisection, warm-started).  The bisection returns the upper
+                # bracket, so the level it reports satisfies the directional
+                # scale with slack at most dbar/2^self_bisect.  Every solve here
+                # is server-local -- inner_solve touches no counter -- so the
+                # search costs iterations, not communication.
                 lo, hi, xw = 0.0, dbar, x
                 for _ in range(self_bisect):
                     mid = 0.5 * (lo + hi)
@@ -296,6 +321,7 @@ def viji(prob, mode, T, L1, beta=None, Gamma=None, mem=8, lam_cap=1e6,
             if np.linalg.norm(e) <= thr:
                 break
             fails += 1
+            tau_k = min(tau_k, nsk)
             if q_k >= cap:
                 forced = True
                 break
@@ -322,11 +348,21 @@ def viji(prob, mode, T, L1, beta=None, Gamma=None, mem=8, lam_cap=1e6,
             S_res, Y_res = S_res[:, -3 * mem:], Y_res[:, -3 * mem:]
             U_jvp, H_jvp = U_jvp[:, -3 * mem:], H_jvp[:, -3 * mem:]
 
+        # Outer step.  beta_k is the inexactness level the accepted step
+        # certifies: for Exact-J and for a certified step the directional
+        # condition (11) bounds it by (L_1/2)||s_k||, for the uncertified
+        # surrogates it is the declared uniform envelope.  beta_rule='zero'
+        # is the other admissible reading of (11), in which the directional
+        # error is already carried by the (L_1/2)||s_k|| term of the
+        # denominator; Section 6.1 reports both.
         directional = (mode == 'exact') or (mode in ('cold', 'hybrid')
-                                            and beta_rule == 'directional')
-        beta_k = 0.5 * L1 * nsk if directional else dbar
+                                            and beta_rule != 'envelope')
+        if directional:
+            beta_k = 0.0 if beta_rule == 'zero' else 0.5 * L1 * nsk
+        else:
+            beta_k = dbar
         den = 0.5 * L1 * nsk + beta_k
-        lam = min((1.0 / 27.0) / den, lam_cap) if den > 0 else lam_cap
+        lam = min((step_mult / 27.0) / den, lam_cap) if den > 0 else lam_cap
         s = s - lam * Fx
         lam_sum += lam; lam_x = lam_x + lam * xk
         x = xk
@@ -336,7 +372,17 @@ def viji(prob, mode, T, L1, beta=None, Gamma=None, mem=8, lam_cap=1e6,
         if diag:
             _nres, _nres_last = prob.nres(erg), prob.nres(xk)
             _gap = dual_gap(prob, erg)
+            cnt.diag(3)             # three full operator passes, not communicated
+        # delta_mod is the level the inner model was actually given at the
+        # accepted candidate, and delta_capped records whether the a-priori
+        # envelope is what produced it; at the directional level the two model
+        # levels coincide exactly on the capped iterations, which is the only
+        # way the reported separation between them could be an artefact.
         rec = dict(k=k, q=q_k, fails=fails, forced=forced, nsk=nsk,
+                   delta_mod=float(dmod), delta_bar=float(dbar),
+                   delta_capped=bool(dbar > 0 and dmod >= dbar * (1 - 1e-12)),
+                   tau=(float(tau_k) if np.isfinite(tau_k) else None),
+                   p=p, L1=L1,
                    inner_ok=bool(inner_ok), inner_ratio=float(inner_ratio),
                    n_inner=n_in, ratio0=float(ratio0), lam=lam,
                    lam_capped=bool(lam >= lam_cap * (1 - 1e-12)),
@@ -352,13 +398,21 @@ def viji(prob, mode, T, L1, beta=None, Gamma=None, mem=8, lam_cap=1e6,
                 rec['H_fro'] = float(np.linalg.norm(Hk, 'fro'))
                 rec['H_op'] = float(np.linalg.norm(Hk, 2))
         hist.append(rec)
+        # extended-horizon runs: stop at the tolerance, in whichever quantity
+        # it is stated.  The trajectory does not depend on the choice; only the
+        # iteration at which the run is cut does.
         if tol is not None and rec['nres'] <= tol:
-            break                      # extended-horizon runs: stop at the tolerance
+            break
+        if gtol is not None and rec['gap'] <= gtol:
+            break
+    if mode in ('cold', 'hybrid', 'local', 'msec', 'damped'):
+        assert cnt.nJ == 0, 'mode %r communicated %d full Jacobians' % (mode, cnt.nJ)
+    assert all(r['q'] <= p for r in hist), 'q_k exceeded p'
     return hist
 
 
 # ----------------------------------------------------------------------------- extragradient
-def extragradient(prob, T, gamma, tol=None, every=None):
+def extragradient(prob, T, gamma, tol=None, gtol=None, every=None):
     Z, p, M = prob.Z, prob.p, prob.M
     cnt = Counter()
     z = prob.z0.copy()
@@ -375,5 +429,7 @@ def extragradient(prob, T, gamma, tol=None, every=None):
             hist.append(dict(k=k, nres=r, nres_last=prob.nres(z),
                              gap=dual_gap(prob, erg), **cnt.snap()))
             if tol is not None and r <= tol:
+                break
+            if gtol is not None and hist[-1]['gap'] <= gtol:
                 break
     return hist

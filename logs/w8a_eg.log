@@ -1,0 +1,11 @@
+w8a (49749, 300)  L1=0.2805  L_F=1.0625  p=600
+    EG c=0.5   gamma=0.4706  T@tol=None    nres_end=5.615e-02
+    EG c=1.0   gamma=0.9412  T@tol=None    nres_end=2.884e-02
+    EG c=2.0   gamma=1.882  T@tol=None    nres_end=1.328e-02
+    EG c=3.0   gamma=2.824  T@tol=None    nres_end=6.659e-03
+    EG c=4.0   gamma=3.765  T@tol=None    nres_end=3.605e-03
+    EG c=6.0   gamma=5.647  T@tol=None    nres_end=1.019e-03
+    EG c=8.0   gamma=7.529  T@tol=1691    nres_end=9.964e-04
+    EG c=12.0  gamma=11.29  T@tol=None    nres_end=1.647e-01
+EG best c=8 T@tol=1691 scal@tol=50730000 nres=9.96e-04
+done eg

@@ -1,0 +1,9 @@
+[lam h=0] local    beta=5.489e-03 beta/L_F=0.00517 lam_sat=6.748 k99=60 lam@tol=6.747
+[lam h=0] msec     beta=5.489e-03 beta/L_F=0.00517 lam_sat=3.374 k99=52 lam@tol=-
+[lam h=0] hybrid   beta=5.489e-03 beta/L_F=0.00517 lam_sat=3.374 k99=20 lam@tol=1.77e+05
+[lam h=0] exact    beta=5.489e-03 beta/L_F=0.00517 lam_sat=- k99=None lam@tol=7958
+[lam h=1] local    beta=4.777e-02 beta/L_F=0.045 lam_sat=0.7752 k99=36 lam@tol=-
+[lam h=1] msec     beta=4.777e-02 beta/L_F=0.045 lam_sat=0.3876 k99=30 lam@tol=-
+[lam h=1] hybrid   beta=4.777e-02 beta/L_F=0.045 lam_sat=0.3876 k99=1 lam@tol=3.332e+04
+[lam h=1] exact    beta=4.777e-02 beta/L_F=0.045 lam_sat=- k99=None lam@tol=7958
+done lam

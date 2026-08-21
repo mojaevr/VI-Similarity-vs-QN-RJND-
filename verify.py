@@ -60,6 +60,41 @@ report('I2 jac = sum w_i jac_i',
 S = 0.5 * (P2.jac(z) + P2.jac(z).T)
 report('I2 -lambda_min(sym jac)', -np.linalg.eigvalsh(S).min())
 report('I2 ||jac F_1 - jac F||_op at z', np.linalg.norm(P2.jac1(z) - P2.jac(z), 2))
+
+# Why the instance is monotone but not strongly monotone, which Section 6.1
+# states.  The symmetric part of the Jacobian of a saddle operator is block
+# diagonal -- the cross blocks are B and -B^T and cancel -- so the modulus of
+# strong monotonicity is the smaller of the two block minima.  The r block is
+# gamma*I - cbar*w w^T with cbar = mean l'' <= 1/4 and ||w|| <= Rw, so
+# gamma = Rw^2/4 is the smallest value making the operator monotone.  The w
+# block is (1/n) sum_j c_j (a_j+r)(a_j+r)^T with c_j > 0, so it is singular
+# exactly when the design matrix is rank deficient -- which both LIBSVM sets
+# are, at every point of Z and not only on the boundary.
+report('I2 sym jac is block diagonal (cross-block residual)',
+       np.abs(P2.jac(z)[:123, 123:] + P2.jac(z)[123:, :123].T).max())
+for _ds, _d in (('a9a', 123), ('w8a', 300)):
+    _A, _y = (A, y) if _ds == 'a9a' else load_libsvm('data/%s.txt' % _ds, _d)
+    _rk = int(np.linalg.matrix_rank(_A))
+    report('%s rank of the design matrix' % _ds, float(_rk))
+    report('%s rank deficiency' % _ds, float(_d - _rk))
+    _P = RobustLogistic(_A, _y, stratified_iid(_y, 25, np.random.default_rng(0)))
+    _r0 = np.random.default_rng(11)
+    _ker, _mu = [], []
+    for _ in range(5):                       # generic interior points of Z
+        _w = _r0.normal(size=_d); _w *= 0.6 / np.linalg.norm(_w)
+        _rr = _r0.normal(size=_d); _rr *= 0.2 / np.linalg.norm(_rr)
+        _J = _P.jac(np.concatenate([_w, _rr])); _S = 0.5 * (_J + _J.T)
+        _e = np.linalg.eigvalsh(_S)
+        _tol = 1e3 * np.finfo(float).eps * _e[-1]     # relative, not absolute
+        _ker.append(int((np.abs(_e) < _tol).sum()))
+        _mu.append(float(_e[0]))
+    # A v = 0 gives (A + 1 r^T) v = (r^T v) 1, which vanishes on the codimension
+    # one subspace r-perp of ker A; so the kernel of the w block, hence of the
+    # symmetric part, has dimension at least the rank deficiency minus one at
+    # every z in Z.  The count below is the realised one and must not fall short.
+    assert min(_ker) >= _d - _rk - 1, '%s: kernel smaller than the deficiency' % _ds
+    report('%s dim ker(sym jac) at a generic z' % _ds, float(min(_ker)))
+    report('%s min lambda_min(sym jac) over the probe points' % _ds, min(_mu))
 print(f'  (I2 jacobian time {time.time()-t0:.1f}s for the finite-difference check)')
 
 t0 = time.time()
@@ -84,4 +119,28 @@ for hh in [0.0, 0.25, 0.5, 0.75, 1.0]:
     bal = [float((y[q] > 0).mean()) for q in pp]
     print(f'  {hh:4.2f}   {np.linalg.norm(Q.jac1(z)-Q.jac(z),2):.4f}'
           f'                    {min(bal):.3f}-{max(bal):.3f}')
-np.save('verify_out.npy', out, allow_pickle=True)
+
+# ---------------------------------------------------------------- natural map
+# The two-sided relation of Appendix D: for 0 < eta1 <= eta2,
+#   ||r(eta1)|| <= ||r(eta2)|| <= (eta2/eta1) ||r(eta1)||,
+# which is what makes the residual scale eta unable to decide a comparison.
+def natmap(P, z, eta):
+    return np.linalg.norm(z - P.Z.proj(z - eta * P.F(z)))
+
+
+worst = [0.0, 0.0]
+rr = np.random.default_rng(7)
+for P in (P1, P3, P2):
+    R = P.Z.R if hasattr(P.Z, 'R') else 1.0
+    for _ in range(1500):
+        z = P.Z.proj(rr.normal(size=P.p) * R)
+        e1, e2 = np.sort(np.exp(rr.uniform(np.log(1e-3), np.log(1e2), 2)))
+        a, b = natmap(P, z, e1), natmap(P, z, e2)
+        if a > 1e-14:
+            worst[0] = max(worst[0], a / b - 1.0)
+            worst[1] = max(worst[1], b / (a * e2 / e1) - 1.0)
+report('natural map: monotone in eta (violation)', worst[0])
+report('natural map: r(eta)/eta antimonotone (violation)', worst[1])
+
+import json
+json.dump(out, open('verify_out.json', 'w'), indent=1)

@@ -1,0 +1,7 @@
+[step h=0 s=2] exact        T@tol=21 scal@tol=32029200
+[step h=0 s=2] exact-lazy5  T@tol=21 scal@tol=7822800
+[step h=0 s=2] cold         T@tol=16 scal@tol=356700
+[step h=0 s=2] hybrid       T@tol=16 scal@tol=350550
+[step h=0 s=2] cold-self    T@tol=18 scal@tol=399750
+[step h=0 s=2] hybrid-self  T@tol=18 scal@tol=393600
+done step

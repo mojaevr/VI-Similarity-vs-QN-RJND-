@@ -1,0 +1,11 @@
+[h=1 seed=0] beta_hat=0.0478
+  exact        nres=3.03e-05 T@tol=38 scal@tol=57957600 Q=0 ok=1.00 4s
+  exact-lazy5  nres=4.80e-05 T@tol=39 scal@tol=12582900 Q=0 ok=1.00 3s
+  local        nres=4.82e-01 T@tol=None scal@tol=None Q=0 ok=1.00 2s
+  damped       nres=5.40e-01 T@tol=None scal@tol=None Q=0 ok=1.00 3s
+  msec         nres=5.40e-01 T@tol=None scal@tol=None Q=0 ok=1.00 3s
+  cold         nres=8.57e-07 T@tol=18 scal@tol=473550 Q=3867 ok=1.00 99s
+  hybrid       nres=8.59e-07 T@tol=18 scal@tol=461250 Q=3426 ok=1.00 94s
+  cold-self    nres=2.22e-06 T@tol=31 scal@tol=768750 Q=142 ok=1.00 16s
+  hybrid-self  nres=2.23e-06 T@tol=31 scal@tol=781050 Q=120 ok=1.00 15s
+done sweep

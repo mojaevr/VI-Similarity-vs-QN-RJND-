@@ -1,0 +1,15 @@
+/Users/mozhaev.roman/Desktop/reproduction/problems.py:208: RuntimeWarning: divide by zero encountered in matmul
+  t = y * (Amat @ w + float(r @ w))
+/Users/mozhaev.roman/Desktop/reproduction/problems.py:208: RuntimeWarning: overflow encountered in matmul
+  t = y * (Amat @ w + float(r @ w))
+/Users/mozhaev.roman/Desktop/reproduction/problems.py:208: RuntimeWarning: invalid value encountered in matmul
+  t = y * (Amat @ w + float(r @ w))
+/Users/mozhaev.roman/Desktop/reproduction/problems.py:210: RuntimeWarning: divide by zero encountered in matmul
+  Fw = -(Amat.T @ gy + r * gy.sum()) / n + self.lam * w
+/Users/mozhaev.roman/Desktop/reproduction/problems.py:210: RuntimeWarning: overflow encountered in matmul
+  Fw = -(Amat.T @ gy + r * gy.sum()) / n + self.lam * w
+/Users/mozhaev.roman/Desktop/reproduction/problems.py:210: RuntimeWarning: invalid value encountered in matmul
+  Fw = -(Amat.T @ gy + r * gy.sum()) / n + self.lam * w
+[a9a] extragradient T@gap=2084 scal@gap=25633200 65s
+[w8a] extragradient T@gap=3068 scal@gap=92040000 170s
+done -> shards_gap/eg.json

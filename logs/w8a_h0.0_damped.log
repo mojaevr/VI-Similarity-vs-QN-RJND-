@@ -1,0 +1,4 @@
+w8a (49749, 300)  L1=0.2805  L_F=1.0625  p=600
+[h=0] beta_hat=0.0036
+  damped       nres=1.52e-01 T@tol=None scal@tol=None Q=0 29s
+done sweep

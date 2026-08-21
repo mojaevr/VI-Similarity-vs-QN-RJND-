@@ -1,0 +1,28 @@
+[both a9a h=0] extragradient T=1481
+[both a9a h=0] exact        T=38 erg=7.58e-04 last=4.24e-08 1s
+[both a9a h=0] exact-lazy5  T=39 erg=6.61e-04 last=3.59e-08 1s
+[both a9a h=0] cold         T=28 erg=9.24e-05 last=2.97e-07 1s
+[both a9a h=0] hybrid       T=28 erg=8.91e-05 last=2.88e-07 1s
+[both a9a h=0] cold-self    T=34 erg=7.37e-04 last=8.32e-08 3s
+[both a9a h=0] hybrid-self  T=34 erg=7.21e-04 last=8.11e-08 4s
+[both a9a h=0] local        T=2601 erg=9.95e-04 last=9.70e-07 24s
+[both a9a h=0] msec         T=5221 erg=1.00e-03 last=1.30e-06 72s
+[both a9a h=1] extragradient T=1481
+[both a9a h=1] exact        T=38 erg=7.58e-04 last=4.24e-08 1s
+[both a9a h=1] exact-lazy5  T=39 erg=6.61e-04 last=3.59e-08 1s
+[both a9a h=1] cold         T=18 erg=4.28e-04 last=1.47e-05 1s
+[both a9a h=1] hybrid       T=18 erg=4.28e-04 last=1.47e-05 1s
+[both a9a h=1] cold-self    T=31 erg=6.56e-04 last=2.17e-07 4s
+[both a9a h=1] hybrid-self  T=31 erg=6.71e-04 last=2.23e-07 5s
+[both a9a h=1] local        T=24501 erg=9.99e-04 last=4.65e-07 224s
+[both a9a h=1] msec         T=51241 erg=1.00e-03 last=5.64e-07 716s
+[both w8a h=0] extragradient T=1701
+[both w8a h=0] exact        T=45 erg=8.56e-04 last=5.30e-09 7s
+[both w8a h=0] exact-lazy5  T=45 erg=7.13e-04 last=5.97e-09 3s
+[both w8a h=0] cold         T=41 erg=3.24e-04 last=2.28e-07 4s
+[both w8a h=0] hybrid       T=41 erg=3.05e-04 last=2.11e-07 6s
+[both w8a h=0] cold-self    T=39 erg=6.16e-04 last=6.56e-09 17s
+[both w8a h=0] hybrid-self  T=39 erg=6.17e-04 last=3.48e-09 21s
+[both w8a h=0] local        T=8541 erg=9.99e-04 last=5.13e-08 364s
+[both w8a h=0] msec         T=17261 erg=9.99e-04 last=8.53e-08 1285s
+done both

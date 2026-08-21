@@ -1,0 +1,3 @@
+[egplain a9a] gamma=0.9412  T@tol=21261 scal@tol=2.62e+08  last T=41  end erg=7.08e-04 last=1.10e-15  177s
+[egplain w8a] gamma=0.9412  T@tol=None scal@tol=-  last T=61  end erg=2.59e-03 last=6.61e-16  411s
+done egplain

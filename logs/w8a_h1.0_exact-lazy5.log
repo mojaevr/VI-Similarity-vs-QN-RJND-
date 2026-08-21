@@ -1,0 +1,4 @@
+w8a (49749, 300)  L1=0.2805  L_F=1.0625  p=600
+[h=1] beta_hat=0.0330
+  exact-lazy5  nres=2.53e-06 T@tol=45 scal@tol=82350000 Q=0 25s
+done sweep

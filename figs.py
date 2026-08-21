@@ -1,65 +1,24 @@
-"""Figures and tables for Section 6 (two figures, two tables)."""
-import json, os, glob, numpy as np
+"""Figures of Section 6 and of the reproducibility appendix."""
+import json, os, glob
+import numpy as np
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-from scipy import stats
+from matplotlib.lines import Line2D
+from matplotlib.ticker import FixedLocator, FixedFormatter, NullFormatter
 
 os.makedirs('figures', exist_ok=True)
+# Type 42 (TrueType) rather than matplotlib's default Type 3: the text inside
+# the figures is then extractable and searchable in the final PDF.
+plt.rcParams.update({'pdf.fonttype': 42, 'ps.fonttype': 42})
 plt.rcParams.update({'font.size': 8, 'axes.labelsize': 8, 'legend.fontsize': 7,
                      'xtick.labelsize': 7, 'ytick.labelsize': 7, 'lines.linewidth': 1.1,
-                     'axes.grid': True, 'grid.alpha': .25, 'grid.linewidth': .4,
+                     'axes.grid': True, 'grid.color': '#cccccc', 'grid.linewidth': .4,
                      'axes.axisbelow': True, 'figure.dpi': 150, 'savefig.bbox': 'tight'})
 
-# Reference baselines are deliberately achromatic and recessive; the surrogates
-# under study carry a CVD-validated categorical palette.  Every series also has a
-# distinct dash pattern and marker, so identity is never colour alone.
-STY = {
-    'extragradient': dict(color='#666666', ls=(0, (1, 1.4)), marker='v',
-                          label='Extragradient'),
-    'exact':         dict(color='#000000', ls='-',  marker='o', label='Exact-J'),
-    'exact-lazy5':   dict(color='#8c8c8c', ls=(0, (5, 2)), marker='s',
-                          label='Exact-J, lazy $q=5$'),
-    'local':         dict(color='#0072B2', ls=(0, (4, 1.4, 1, 1.4)), marker='^',
-                          label='Local-J'),
-    'msec':          dict(color='#AA3377', ls=(0, (3, 1, 1, 1)), marker='X',
-                          label='Residual multisecant'),
-    'damped':        dict(color='#AA3377', ls=(0, (1, 1)), marker='x',
-                          label='Residual damped L-Broyden'),
-    'cold':          dict(color='#D55E00', ls=(0, (6, 1.6)), marker='D',
-                          label='Certified, cold'),
-    'hybrid':        dict(color='#00785C', ls='-',  marker='P',
-                          label='Certified + residual QN'),
-    'cold-self':     dict(color='#D55E00', ls=(0, (6, 1.6)), marker='D',
-                          label='Certified, cold'),
-    'hybrid-self':   dict(color='#00785C', ls='-',  marker='P',
-                          label='Certified + residual QN'),
-}
-ORDER = ['extragradient', 'exact', 'exact-lazy5', 'local', 'msec', 'cold', 'hybrid']
-
-
-def curve(ax, tr, m, x0, xk='scal', nmark=7):
-    """Trace with the common starting point (x0, 1): every method pays one global
-    operator reduction before it can report anything, and NRes(z_0) = 1."""
-    s = STY[m]
-    x = np.array([x0] + [t[xk] for t in tr], float)
-    y = np.array([1.0] + [t['nres'] for t in tr], float)
-    ax.plot(x, y, color=s['color'], ls=s['ls'], lw=1.1, label=s['label'],
-            marker=s['marker'], markevery=max(1, len(x) // nmark), ms=3.0,
-            markerfacecolor='none', markeredgewidth=.8)
-
-
-def gmean_ci(v, conf=.95):
-    v = np.log10(np.asarray(v, float)); n = len(v)
-    if n < 2:
-        return 10 ** v.mean(), 10 ** v.mean(), 10 ** v.mean()
-    h = stats.t.ppf(.5 + conf / 2, n - 1) * v.std(ddof=1) / np.sqrt(n)
-    return 10 ** v.mean(), 10 ** (v.mean() - h), 10 ** (v.mean() + h)
-
-
-def save(fig, name):
-    fig.savefig(f'figures/{name}.pdf'); fig.savefig(f'figures/{name}.eps')
-    plt.close(fig); print('wrote', name)
+# Styles and labels live in naming.py, which figs.py and tables.py share, so a
+# curve and the Table 1 row reporting the same run cannot disagree.
+from naming import STY, ORDER, FIG1, FREE  # noqa: E402
 
 
 def _load(*paths):
@@ -70,78 +29,145 @@ def _load(*paths):
     return out
 
 
-# Extended-horizon reruns of the two communication-free surrogates: at the common
-# outer budget of 45 iterations they have transmitted only ~1% of the payload
-# axis, so a curve stopping there says nothing about whether the method has
-# stalled.  These runs go to the tolerance or to a payload budget.
-LONG = {(r['dataset'], r['h'], r['method']): r for r in _load('res_long.json')}
-_SWraw = _load(*sorted(glob.glob('res_sw_*.json')), 'res_sweeplong.json')
-SWLONG = list({(r['h'], r['seed'], r['method']): r for r in _SWraw}.values())
-FREE = ('local', 'msec')
+def save(fig, name):
+    fig.savefig(f'figures/{name}.pdf'); fig.savefig(f'figures/{name}.eps')
+    plt.close(fig); print('wrote', name)
 
-R2 = json.load(open('res_i2.json'))
-RW = json.load(open('res_w8a.json'))
-try:
-    RW = RW + json.load(open('res_w8a_eg.json'))
-except Exception:
-    pass
-SW2 = [r for r in R2 if r['tag'] == 'sweep']
-M, P_A9A, P_W8A = 25, 246, 600
+
+R2 = _load('res_i2.json')
+RW = _load('res_w8a.json', 'res_w8a_eg.json')
+SW2 = [r for r in R2 if r.get('tag') == 'sweep']
+SWW = [r for r in RW if r.get('tag') in ('sweep', 'eg')]
+LONG = {(r['dataset'], r['h'], r['method']): r for r in _load('res_long.json')}
+SL = list({(r['h'], r['seed'], r['method']): r
+           for r in _load('res_sweeplong.json')}.values())
+PAR2 = next(r for r in R2 if r.get('tag') == 'params')
+PARW = next((r for r in RW if r.get('tag') == 'params'), None)
+M, P_A9A = PAR2['M'], PAR2['p']
+P_W8A = PARW['p'] if PARW else 600
+
+
+def curve(ax, tr, m, x0, nmark=7, xkey='scal', ykey='nres', y0=1.0):
+    """Trace against a cost axis, with the common starting point (x0, 1).
+
+    xkey='scal' is the transmitted payload: every method pays one global operator
+    reduction, M p scalars, before it can report anything, and NRes(z_0) = 1.
+    xkey='sync' is the number of communication rounds, on which the same
+    convention puts the common start at one round -- that same reduction.  The
+    two rows differ in nothing else, which is what makes the reordering between
+    them a property of the accounting.  xkey='k' is the accepted outer
+    iteration; the log axis cannot carry T = 0, so the curve starts at T = 1 and
+    x0 is ignored."""
+    s = STY[m]
+    tr = [t for t in tr if t.get(ykey) is not None and t.get(ykey) > 0]
+    if xkey == 'k':
+        x = np.array([t['k'] + 1 for t in tr], float)
+        y = np.array([t[ykey] for t in tr], float)
+    else:
+        x = np.array([x0] + [t[xkey] for t in tr], float)
+        y = np.array([y0] + [t[ykey] for t in tr], float)
+    ax.plot(x, y, color=s['color'], ls=s['ls'], lw=1.1, label=s['label'],
+            marker=s['marker'], markevery=max(1, len(x) // nmark), ms=3.0,
+            markerfacecolor='none', markeredgewidth=.8)
+
 
 # =========================================================== Fig 1: convergence
-fig, axs = plt.subplots(1, 3, figsize=(7.4, 2.15), layout='constrained')
+# Two rows over the same three cells and the same traces: the payload the run
+# transmits and the communication rounds it takes -- the two costs a distributed
+# system actually pays.  Nothing but the abscissa changes between them, so the
+# reordering of the curves from one row to the other is exactly the accounting
+# of Section 6 and not a different experiment.  The outer iteration count, which
+# is what the rate theorems bound, is the T column of Table 1.
+# The baseline is drawn at the step it has a guarantee for, gamma = 1/L_F, the
+# same footing the second-order methods are held to; it is partition-invariant,
+# using only global information, so one run serves both a9a panels.
+EGP = {r['dataset']: r for r in _load('res_egplain.json')}
+# res_fig1gap.json re-runs exactly these curves with the gap serialised.  The
+# gap is what the three rate theorems bound and, on this instance, it is within
+# a factor 1.35 of the true saddle gap at z_0 and indistinguishable from it
+# below NRes ~ 5e-2, so the ordinate says what the theory says.  When the file
+# is absent the figure falls back to the natural residual.
+GAPF = _load('res_fig1gap.json')
+YKEY = 'gap' if GAPF else 'nres'
+GAPSRC = {}
+for r in GAPF:
+    key = ('eg' if r['kind'] == 'eg' else r['dataset'], r.get('h'), r['method'])
+    GAPSRC[(r['dataset'], r.get('h'), r['method'])] = r
+    if r['kind'] == 'eg':
+        for _h in (0.0, 1.0):
+            GAPSRC[(r['dataset'], _h, r['method'])] = r
+GAP0 = {r['dataset']: r['gap0'] for r in GAPF if r['kind'] == 'gap0'}
+fig, axs = plt.subplots(2, 3, figsize=(7.4, 3.2), layout='constrained',
+                        sharey=True)
 panels = [(0.0, 'a9a', P_A9A), (1.0, 'a9a', P_A9A), (0.0, 'w8a', P_W8A)]
 handles = {}
 for j, (h, ds, p) in enumerate(panels):
-    ax = axs[j]
     x0 = M * p
-    if ds == 'a9a':
-        src = {r['method']: r for r in SW2
-               if r['h'] == h and r['seed'] == 0 and 'trace' in r}
-        eg = next((r for r in R2 if r['method'] == 'extragradient' and 'trace' in r), None)
-        bh = float(np.mean([r['beta'] for r in SW2
-                            if r['h'] == h and r['method'] == 'exact']))
-    else:
-        src = {r['method']: r for r in RW if r.get('h') == h and 'trace' in r}
-        eg = next((r for r in RW if r['method'] == 'extragradient'), None)
-        bh = float(np.mean([r['beta'] for r in RW
-                            if r.get('h') == h and r['method'] == 'exact']))
-    if eg is not None:
-        src['extragradient'] = eg
-    for m in FREE:                      # prefer the extended-horizon run
+    pool = SW2 if ds == 'a9a' else SWW
+    src_ = {r['method']: r for r in pool
+            if r.get('h') == h and r.get('seed', 0) == 0 and 'trace' in r}
+    if ds in EGP:
+        src_['extragradient'] = EGP[ds]
+    for m in FREE:                      # the extended-horizon run of the same cell
         if (ds, h, m) in LONG:
-            src[m] = LONG[(ds, h, m)]
-    for m in ORDER:
-        if m in src:
-            curve(ax, src[m]['trace'], m, x0)
-    ax.set_xscale('log'); ax.set_yscale('log')
-    ax.set_xlabel('transmitted scalar coordinates')
-    ax.set_title(r'(%s) $\mathtt{%s}$, $p=%d$, $\widehat\beta_{\rm sim}=%.3f$'
-                 % ('abc'[j], ds, p, bh), fontsize=7.5)
-    ax.set_ylim(3e-7, 3.0)
-    for hh, ll in zip(*ax.get_legend_handles_labels()):
-        handles.setdefault(ll, hh)
-axs[0].set_ylabel(r'$\mathrm{NRes}(\tilde z_T)$')
-lab = [STY[m]['label'] for m in ORDER if STY[m]['label'] in handles]
+            src_[m] = LONG[(ds, h, m)]
+    # the radius of the shard whose trace is plotted, not the mean over seeds
+    bh = float(next(r['beta'] for r in pool if r.get('h') == h
+                    and r.get('seed', 0) == 0 and r['method'] == 'exact'))
+    for row, xkey, xz in ((0, 'scal', x0), (1, 'sync', 1.0)):
+        ax = axs[row][j]
+        for m in FIG1:
+            src_m = GAPSRC.get((ds, h, m)) if YKEY == 'gap' else src_.get(m)
+            if src_m is None:
+                src_m = src_.get(m)
+                if src_m is None or YKEY == 'gap':
+                    continue
+            curve(ax, src_m['trace'], m, xz, xkey=xkey, ykey=YKEY,
+                  y0=GAP0.get(ds, 1.0))
+        ax.set_xscale('log'); ax.set_yscale('log')
+        ax.set_ylim((3e-9, 1.0) if YKEY == 'gap' else (3e-7, 3.0))
+        if row == 0:
+            ax.set_title(r'(%s) $\mathtt{%s}$, $d=%d$, '
+                         r'$\widehat\beta_{\rm sim}=%.3g$'
+                         % ('abc'[j], ds, p, bh), fontsize=7.5)
+            ax.set_xlabel('communicated coordinates $N_{\\rm scal}$')
+        else:
+            ax.set_xlabel('communication rounds')
+        for hh_, ll in zip(*ax.get_legend_handles_labels()):
+            handles.setdefault(ll, hh_)
+_YL = r'$\mathrm{Gap}(\tilde z_T)$' if YKEY == 'gap' else r'$\mathrm{NRes}(\tilde z_T)$'
+axs[0][0].set_ylabel(_YL)
+axs[1][0].set_ylabel(_YL)
+lab = [STY[m]['label'] for m in FIG1 if STY[m]['label'] in handles]
 fig.legend([handles[l] for l in lab], lab, loc='outside lower center', ncol=4,
            frameon=False, handlelength=2.6, columnspacing=1.4, fontsize=7)
-save(fig, 'convergence_ci')
+save(fig, 'convergence')
 
 # =========================================================== Fig 2: mechanism and rate
-# Legends are placed underneath their own panel: the data of (a) and (c) fill the
-# plot area, and an in-axes legend would sit on top of the curves.
-fig, axs = plt.subplots(1, 3, figsize=(7.4, 2.75), layout='constrained')
-LEG = dict(loc='upper center', ncol=2, fontsize=6.0, frameon=False,
-           handlelength=2.0, columnspacing=1.9, handletextpad=.5,
-           labelspacing=.45, borderaxespad=0.0)
-from matplotlib.lines import Line2D
+fig, axs = plt.subplots(1, 3, figsize=(7.4, 2.25), layout='constrained')
+LEG = dict(ncol=1, fontsize=5.6, frameon=True, framealpha=1.0, fancybox=False,
+           edgecolor='#bbbbbb', handlelength=1.8, columnspacing=1.2,
+           handletextpad=.4, labelspacing=.3, borderpad=.3)
 
-# ---- (a) the global-product budget per accepted outer iteration
+# ---- (a) the global-product budget per accepted outer iteration.
+# ---- The two curves are the pair that isolates recycling: the same certified
+# ---- method at the same model level, with and without the residual prior, so
+# ---- the panel and the saving quoted in Section 6.2 are the same measurement.
+# ---- The dash pattern is spent on the heterogeneity level here, so the methods
+# ---- are separated by colour and marker only; naming.py guarantees that no two
+# ---- keys share that pair.
 ax = axs[0]
+PAIRA = ['cold', 'hybrid']
+# res_panela_trace.json carries the same two runs with the gap recorded, so the
+# marker is placed at the same tolerance panel (b) is read at.
+PA = _load('res_panela_trace.json')
+_ptol = PA[0]['gtol'] if PA else None
+_pkey = 'gapn' if PA else 'nres'
 for h, dash in [(0.0, (0, (5, 2))), (1.0, '-')]:
-    for m in ['cold', 'hybrid']:
-        r = next((x for x in SW2 if x['h'] == h and x['seed'] == 0
-                  and x['method'] == m and 'trace' in x), None)
+    for m in PAIRA:
+        r = (next((x for x in PA if x['h'] == h and x['method'] == m), None) if PA
+             else next((x for x in SW2 if x['h'] == h and x['seed'] == 0
+                        and x['method'] == m and 'trace' in x), None))
         if r is None:
             continue
         q = np.cumsum([t['q'] for t in r['trace']])
@@ -149,14 +175,14 @@ for h, dash in [(0.0, (0, (5, 2))), (1.0, '-')]:
         s_ = STY[m]
         ax.plot(k, q, color=s_['color'], ls=dash, lw=1.1, marker=s_['marker'],
                 markevery=7, ms=3.0, markerfacecolor='none', markeredgewidth=.8)
-        j = next((i for i, t in enumerate(r['trace']) if t['nres'] <= 1e-3), None)
-        if j is not None:
-            ax.plot([k[j]], [q[j]], marker='o', ms=4.2, color=s_['color'],
+        i = next((i for i, t in enumerate(r['trace'])
+                  if t[_pkey] <= (_ptol or 1e-3)), None)
+        if i is not None:
+            ax.plot([k[i]], [q[i]], marker='o', ms=4.2, color=s_['color'],
                     markerfacecolor=s_['color'], zorder=5)
 k = np.arange(1, 46)
-# The reference is q_j = 1 for every j, i.e. the line sum = k.  It is drawn on
-# log-log axes: on a linear-x, log-y pair the same line is a logarithmic curve
-# and reads as a claim about the data rather than as a reference.
+# The reference q_j = 1 for every j is the line sum = k; on log-log axes it is a
+# straight line, on linear-x it would read as a claim about the data.
 ax.plot(k, k, color='k', ls=':', lw=.9)
 ax.set_xscale('log'); ax.set_yscale('log'); ax.set_ylim(0.8, 8e3)
 ax.set_xlim(0.9, 50)
@@ -166,42 +192,47 @@ ax.minorticks_off()
 ax.set_xlabel('accepted outer iteration $k$')
 ax.set_ylabel(r'$\sum_{j\leq k}q_j$')
 ax.set_title(r'(a) $\mathtt{a9a}$: global products spent', fontsize=7.5)
-PROXY_A = [
-    Line2D([], [], color=STY['cold']['color'], ls='-', lw=1.1, marker='D', ms=3.0,
-           markerfacecolor='none', markeredgewidth=.8, label='Certified, cold'),
-    Line2D([], [], color=STY['hybrid']['color'], ls='-', lw=1.1, marker='P', ms=3.0,
-           markerfacecolor='none', markeredgewidth=.8,
-           label=r'Certified $+$ residual QN'),
+# The legend handles are built from the same STY entries the curves use, so a
+# marker or a colour cannot drift between the curve and its key.
+ax.legend(handles=[Line2D([], [], color=STY[m]['color'], ls='-', lw=1.1,
+                          marker=STY[m]['marker'], ms=3.0,
+                          markerfacecolor='none', markeredgewidth=.8,
+                          label=STY[m]['label']) for m in PAIRA] + [
+    Line2D([], [], color='#555555', ls=(0, (5, 2)), lw=1.1, label='$h=0$'),
+    Line2D([], [], color='#555555', ls='-', lw=1.1, label='$h=1$'),
     Line2D([], [], color='k', ls='none', marker='o', ms=4.2, markerfacecolor='k',
-           label=r'$\mathrm{NRes}\leq10^{-3}$ reached'),
+           label=(r'$\mathrm{Gap}\leq10^{-3}\mathrm{Gap}(z_0)$ reached' if PA
+                  else r'$\mathrm{NRes}\leq10^{-3}$ reached')),
     Line2D([], [], color='k', ls=':', lw=.9, label='one product per iteration'),
-]
-ax.legend(handles=PROXY_A, bbox_to_anchor=(0.5, -0.30), **LEG)
+], loc='upper left', **LEG)
 
 # ---- (b) payload to the tolerance against the measured similarity radius.
-# ---- The corollary bounds the accuracy at a given T; the quantity a user pays
-# ---- is the traffic needed for a given accuracy, which is what is plotted.
+# ---- The corollary bounds the accuracy at a given T; what a user pays is the
+# ---- traffic needed for a given accuracy, which is what is plotted.
 ax = axs[1]
-LONGB = {}
-for r in SWLONG:
-    LONGB.setdefault(r['method'], []).append(r)
-for m in ['local', 'msec', 'cold', 'hybrid']:
-    rs = LONGB.get(m) if m in FREE else [r for r in SW2 if r['method'] == m]
-    if not rs:
-        continue
+# res_panelb_gap.json reads the same 25 partitions and the same three methods at
+# a gap tolerance -- three orders of magnitude below Gap(z_0), the same three the
+# NRes tolerance of Table 1 asks for, but on the quantity the theorems bound.
+# Gap(z_0) is partition-invariant here, so normalising cannot tilt the fit.
+PB = _load('res_panelb_gap.json')
+PBTOL = PB[0]['gtol'] if PB else None
+for m in ['local', 'hybrid', 'hybrid-self']:
+    if PB:
+        rs = [r for r in PB if r['method'] == m]
+    else:
+        rs = [r for r in SL if r['method'] == m] if m in FREE else \
+             [r for r in SW2 if r['method'] == m]
     ok = [r for r in rs if r.get('scal_tol')]
     cens = [r for r in rs if not r.get('scal_tol')]
     s = STY[m]
     if ok:
-        xs = np.array([r['beta'] for r in ok])
-        ys = np.array([r['scal_tol'] for r in ok])
-        ax.plot(xs, ys, s['marker'], color=s['color'], ms=3.4, ls='none',
-                markerfacecolor='none', markeredgewidth=.8, label=s['label'])
-    if cens:                              # tolerance not reached within the cap:
-        xc = np.array([r['beta'] for r in cens])       # a lower bound on the cost
-        yc = np.array([r['scal_end'] for r in cens])
-        ax.plot(xc, yc, '^', color=s['color'], ms=3.0, ls='none',
-                markerfacecolor=s['color'], markeredgewidth=0)
+        ax.plot([r['beta'] for r in ok], [r['scal_tol'] for r in ok], s['marker'],
+                color=s['color'], ms=3.4, ls='none', markerfacecolor='none',
+                markeredgewidth=.8, label=s['label'])
+    if cens:                             # tolerance not reached within the cap:
+        ax.plot([r['beta'] for r in cens], [r['scal_end'] for r in cens], '^',
+                color=s['color'], ms=3.0, ls='none', markerfacecolor=s['color'],
+                markeredgewidth=0)
     if m == 'local' and len(ok) >= 4:
         xs = np.array([r['beta'] for r in ok]); ys = np.array([r['scal_tol'] for r in ok])
         sl, ic = np.polyfit(np.log10(xs), np.log10(ys), 1)
@@ -209,24 +240,31 @@ for m in ['local', 'msec', 'cold', 'hybrid']:
         ax.plot(xx, 10 ** (ic + sl * np.log10(xx)), 'k-', lw=.8,
                 label=r'fit, slope $%.2f$' % sl)
 ax.set_xscale('log'); ax.set_yscale('log')
+# The measured radius spans barely more than one decade, so the automatic log
+# locator labels a single major tick; label the sub-ticks the data covers.
+_bt = [0.005, 0.01, 0.02, 0.05, 0.1]
+ax.xaxis.set_major_locator(FixedLocator(_bt))
+ax.xaxis.set_major_formatter(FixedFormatter([('%g' % t) for t in _bt]))
+ax.xaxis.set_minor_locator(FixedLocator([]))
+ax.xaxis.set_minor_formatter(NullFormatter())
+ax.set_xlim(0.0035, 0.115)
+ax.tick_params(axis='x', labelsize=6.2)
 ax.set_xlabel(r'measured $\widehat\beta_{\rm sim}$ of the server shard')
-ax.set_ylabel(r'$N_{\rm scal}$ to $\mathrm{NRes}\leq10^{-3}$')
-ax.set_title(r'(b) $\mathtt{a9a}$: 25 partitions', fontsize=7.5)
-ax.legend(bbox_to_anchor=(0.5, -0.30), **LEG)
+ax.set_ylabel(r'$N_{\rm scal}$ to $\mathrm{Gap}\leq10^{-3}\,\mathrm{Gap}(z_0)$'
+              if PB else r'$N_{\rm scal}$ to $\mathrm{NRes}\leq10^{-3}$')
+ax.set_title(r'(b) $\mathtt{a9a}$: %d partitions'
+             % len(set((r['h'], r['seed']) for r in (PB or SW2))), fontsize=7.5)
+ax.legend(loc='upper left', **LEG)
 
-# ---- (c) compensated gap: a T^{-3/2} law is a bounded curve.  Both certified
-# ---- curves are the same method; they differ only in the level delta_k given
-# ---- to the inner model, so the legend names delta_k and not the method.
+# ---- (c) compensated gap: a T^{-3/2} law is a bounded curve.  The two certified
+# ---- curves are the same method and differ only in the level delta_k given to
+# ---- the inner model; the legend names them exactly as Table 1 does.
 ax = axs[2]
-RR = json.load(open('res_rate.json'))
-BETA_SHOW = 0.4
-CST = {'exact': dict(color='#000000', ls='-', marker='o', label='Exact-J'),
-       'hybrid-self': dict(color='#00785C', ls='-', marker='P',
-                           label=r'Certified, $\delta_k=\frac{L_1}{2}\|s\|$'),
-       'hybrid': dict(color='#D55E00', ls=(0, (6, 1.6)), marker='D',
-                      label=r'Certified, $\delta_k=\bar\delta$'),
-       'local': dict(color='#0072B2', ls=(0, (4, 1.4, 1, 1.4)), marker='^',
-                     label='Local-J')}
+RR = _load('res_rate.json')
+from constants import rate_windows  # noqa: E402
+W1, W2, BETA_SHOW = rate_windows(RR)
+for _w in (W1, W2):                     # the ranges the exponents are fitted on
+    ax.axvspan(_w[0], _w[1], facecolor='#ececec', lw=0, zorder=0)
 for m in ['exact', 'hybrid-self', 'hybrid', 'local']:
     rs = [r for r in RR if r['method'] == m and r['beta'] == BETA_SHOW]
     if not rs:
@@ -236,7 +274,7 @@ for m in ['exact', 'hybrid-self', 'hybrid', 'local']:
                                 float)).mean(0)
     NR = np.array([r['nres'] for r in rs], float).mean(0)
     keep = (T >= 8) & (NR > 3e-7)          # cut at the double-precision floor
-    s_ = CST[m]
+    s_ = STY[m]
     ax.plot(T[keep], (G * T ** 1.5)[keep], color=s_['color'], ls=s_['ls'], lw=1.1,
             marker=s_['marker'], markevery=max(1, int(keep.sum()) // 6), ms=3.0,
             markerfacecolor='none', markeredgewidth=.8, label=s_['label'])
@@ -249,37 +287,23 @@ ax.set_xlabel('accepted outer iteration $T$')
 ax.set_ylabel(r'$\mathrm{Gap}(\tilde z_T)\,T^{3/2}$')
 ax.set_ylim(5e-1, 4e5)
 ax.set_title(r'(c) I3, $\beta=%.1f$: compensated gap' % BETA_SHOW, fontsize=7.5)
-ax.legend(bbox_to_anchor=(0.5, -0.30), **LEG)
+ax.legend(loc='lower left', **LEG)
 save(fig, 'mechanism_rate')
-print('done')
 
-# =========================================================== Appendix: q_k bound check
-R3 = json.load(open('res_i3.json'))
-CH = [c for r in R3 for c in r.get('bound_checks', [])]
-L1_I3 = 6.0 * 0.08
-fig, ax = plt.subplots(figsize=(3.5, 2.5), layout='constrained')
-triv = [c for c in CH if c['fails'] == 0]
-nont = [c for c in CH if c['fails'] > 0]
-
-
-def bound(c):
-    if c['fails'] == 0:
-        return 1.0
-    tau = c['nsk']
-    return min(18, 1 + 4 * c['H_fro'] ** 2 / (L1_I3 ** 2 * tau ** 2))
-
-
-bt = np.array([bound(c) for c in triv]); qt = np.array([c['q'] for c in triv])
-bn = np.array([bound(c) for c in nont]); qn = np.array([c['q'] for c in nont])
-ax.plot(bt, qt, '.', color='#8c8c8c', ms=2.4, label='no failed test ($q_k\\leq1$)')
-ax.plot(bn, qn, 'o', color='#D55E00', ms=2.8, markerfacecolor='none',
-        markeredgewidth=.7, label='at least one failed test')
-lim = [0.7, max(bn.max(), 20) * 1.3]
-ax.plot(lim, lim, 'k-', lw=.8, label='$q_k=$ bound')
-ax.set_xscale('log'); ax.set_yscale('log'); ax.set_xlim(*lim)
-ax.set_xlabel('right-hand side of the instance-dependent bound')
-ax.set_ylabel('observed $q_k$')
-ax.legend(loc='upper left', fontsize=6.2, framealpha=.95, borderpad=.3)
-save(fig, 'certificate_bound_validation')
-print('bound checks: %d total, %d non-trivial, max ratio %.3f, median %.3f'
-      % (len(CH), len(nont), (qn / bn).max(), np.median(qn / bn)))
+# ================================================ Appendix: the JVP-budget bound
+# Not a figure: the estimate is loose by several orders of magnitude on these
+# instances, so a scatter of it carries no information a number does not.  The
+# summary is printed here and quoted, from the same records, by fill.py.
+CH = [dict(c, method=r['method'])
+      for src in ('res_i3.json', 'res_i3_dim.json', 'res_i3_bound.json')
+      for r in _load(src) for c in r.get('bound_checks', [])]
+nont = [c for c in CH if c['fails'] > 0 and c.get('tau')]
+x = np.array([2 * c['H_fro'] / (c['L1'] * c['tau']) for c in nont])
+q = np.array([c['q'] for c in nont], float)
+pv = np.array([c['p'] for c in nont], float)
+bound = np.minimum(pv, 1 + x ** 2)
+act = 1 + x ** 2 < pv
+print('bound checks: %d instrumented, %d with a failed test, %d with the '
+      'instance-dependent branch active; max q_k/bound %.3f, median %.3f'
+      % (len(CH), len(nont), int(act.sum()), (q / bound).max(),
+         float(np.median(q / bound))))

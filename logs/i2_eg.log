@@ -1,0 +1,11 @@
+tuning the first-order step, L_F=1.0625
+    EG c=0.5   gamma=0.4706  T@tol=None    nres_end=2.218e-03
+    EG c=1.0   gamma=0.9412  T@tol=None    nres_end=1.062e-03
+    EG c=2.0   gamma=1.882  T@tol=9419    nres_end=9.999e-04
+    EG c=3.0   gamma=2.824  T@tol=5379    nres_end=9.999e-04
+    EG c=4.0   gamma=3.765  T@tol=3147    nres_end=9.998e-04
+    EG c=6.0   gamma=5.647  T@tol=1463    nres_end=9.997e-04
+    EG c=8.0   gamma=7.529  T@tol=1472    nres_end=9.999e-04
+    EG c=12.0  gamma=11.29  T@tol=1471    nres_end=9.996e-04
+EG best c=6  T@tol=1463  scal@tol=17994900
+done eg

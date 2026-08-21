@@ -1,0 +1,9 @@
+[edir h=0] local    e_dir med=1.338e-03  e_op med=5.486e-03  4s
+[edir h=0] damped   e_dir med=8.397e-04  e_op med=5.326e-03  5s
+[edir h=0] msec     e_dir med=1.013e-03  e_op med=7.066e-03  6s
+[edir h=0] hybrid   e_dir med=7.989e-06  e_op med=7.312e-03  9s
+[edir h=1] local    e_dir med=2.261e-02  e_op med=4.725e-02  5s
+[edir h=1] damped   e_dir med=9.713e-03  e_op med=4.052e-02  5s
+[edir h=1] msec     e_dir med=1.356e-02  e_op med=6.178e-02  5s
+[edir h=1] hybrid   e_dir med=9.928e-06  e_op med=6.283e-02  103s
+done edir

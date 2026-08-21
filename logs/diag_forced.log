@@ -1,0 +1,7 @@
+[forced h=0] cold    first at k=None nres=nan (tol at T=28)
+[forced h=0] hybrid  first at k=None nres=nan (tol at T=28)
+[forced h=0.5] cold    first at k=28 nres=2.854e-06 (tol at T=20)
+[forced h=0.5] hybrid  first at k=25 nres=5.037e-06 (tol at T=20)
+[forced h=1] cold    first at k=21 nres=1.353e-05 (tol at T=18)
+[forced h=1] hybrid  first at k=23 nres=5.965e-06 (tol at T=18)
+done forced

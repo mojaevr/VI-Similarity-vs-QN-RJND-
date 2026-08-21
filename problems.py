@@ -105,6 +105,9 @@ def load_libsvm(path, d):
     Amat[np.array(rows), np.array(cols)] = 1.0
     y = np.array(ys)
     y = np.where(y > 0, 1.0, -1.0)
+    # a9a and w8a are binary-feature sets, so the value after the colon is 1 for
+    # every stored entry and is deliberately not read.  A data set with real
+    # feature values would need Amat[rows, cols] = vals here.
     nrm = np.linalg.norm(Amat, axis=1, keepdims=True)
     nrm[nrm == 0] = 1.0
     Amat /= nrm                                   # ||a||_2 <= 1, once, before splitting
@@ -313,6 +316,10 @@ class PlantedSimilarity:
         self.z0 = np.full(p, 0.9)
         self.L1 = 6.0 * rho
         self._L0 = np.linalg.norm(self.A, 2) * np.sqrt(p) + rho * np.sqrt(p)
+        # NB: this is 1/||A||_op, the scale of the linear part, NOT 1/L0 and not
+        # 1 / sup ||grad F||_op (which is ||A||_op + 3 rho on [-1,1]^p).  Any
+        # eta > 0 defines the same zero set and changes NRes by at most a bounded
+        # factor; Section 6.1 states the value used on each instance.
         self.eta_nres = 1.0 / np.linalg.norm(self.A, 2)
         self._n0 = np.linalg.norm(self.z0 - self.Z.proj(
             self.z0 - self.eta_nres * self.F(self.z0)))

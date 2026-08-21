@@ -1,0 +1,5 @@
+[mass a9a_h0] R^2/2=0.5312 NRes(z*)=8.4e-16  extragradient:1501 local:2596 msec:5221 exact:38 hybrid:28 hybrid-self:34
+[mass a9a_h1] R^2/2=0.5312 NRes(z*)=8.4e-16  extragradient:151 local:2461 msec:5131 exact:33 hybrid:15 hybrid-self:26
+[mass w8a_h0] R^2/2=0.5312 NRes(z*)=6.8e-16  extragradient:301 local:871 msec:1741 exact:43 hybrid:38 hybrid-self:37
+[mass i3_b02] R^2/2=7.29 NRes(z*)=0.0e+00  extragradient:7651 local:1501 msec:3001 exact:51 hybrid:200 hybrid-self:29
+done mass
