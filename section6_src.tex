@@ -40,8 +40,7 @@ iteration $k$, the surrogates and the Jacobian-error bounds used in their inner 
   \label{eq:surrogates}
 \end{equation}
 The uncertified surrogate is the method of Section~\ref{sec:qn} run at its a priori level $\bar\delta=2\beta$ of Proposition~\ref{prop:qn-envelope}; it is the row \textit{Residual multisecant} of Table~\ref{tab:tolerance} and the curve of the
-same name in Figures~\ref{fig:convergence} and~\ref{fig:mechanism}.
-The certified variants are run both with $B_k=0$ and with the QN approximation built from stored residual secants and previously computed residual JVPs.  For each choice of $B_k$ we report a run with the fixed value $\bar\delta=2\beta$ and a run with the step-dependent value $\delta^{\rm dir}_k$ selected by the directional procedure.  Extragradient on $F$ is the first-order baseline.
+same name in Figures~\ref{fig:convergence} and~\ref{fig:mechanism}. The certified variants are run both with $B_k=0$ and with the QN approximation built from stored residual secants and previously computed residual JVPs.  For each choice of $B_k$ we report a run with the fixed value $\bar\delta=2\beta$ and a run with the step-dependent value $\delta^{\rm dir}_k$ selected by the directional procedure.  Extragradient on $F$ is the first-order baseline.
 
 The level $\delta$ enters a method twice, and the two roles are kept apart
 throughout: it is the Jacobian-error bound declared to the inner model
@@ -52,12 +51,10 @@ and the second to be taken at the accepted step, which is what the rows at the
 fixed value $\bar\delta=2\beta$ realize; the rows at $\delta^{\rm dir}_k$ declare
 a level the theorem does not license and are reported as a heuristic.
 
-Every count below is taken at a fixed accuracy and never at a fixed horizon.
-The accuracy is stated in the gap \eqref{eq:gap}, the quantity the rate theorems
+Accuracy is stated in the gap \eqref{eq:gap}, the quantity the rate theorems
 bound: a run stops at $\Gap(\widetilde z_T)\le@@GTOL@@\,\Gap(z_0)$, with
-$\Gap(z_0)$ evaluated at the common starting point and therefore the same number
-for every partition of a data set --- @@A9AGAP0@@ on \texttt{a9a} and
-@@W8AGAP0@@ on \texttt{w8a}.
+$\Gap(z_0)$ evaluated at the common starting point and therefore the same for
+every partition of a data set.
 
 \begin{figure}[t]
 \centering
@@ -71,7 +68,7 @@ between the rows.}
 
 \begin{table}[t]
 \caption{Communication to reach $\Gap(\widetilde z_T)\le@@GTOL@@\,\Gap(z_0)$;
-every method reaches it and is run until it does.  Means over five
+every method reaches it and is run until it does. Means over five
 seeds on \texttt{a9a}, one partition on \texttt{w8a}; the spread over seeds is at
 most @@SPREADCERT@@ for the certified rows and @@SPREADFREE@@ for the local-only baselines.}
 \label{tab:tolerance}
@@ -85,20 +82,17 @@ most @@SPREADCERT@@ for the certified rows and @@SPREADFREE@@ for the local-only
 \label{sec:comm}
 On \texttt{a9a} at the least biased shard, the certified method with the QN approximation built from stored residual secants and previously computed residual JVPs reaches the tolerance with @@A9AHYSCAL@@ transmitted scalar coordinates in @@A9AHYT@@ outer iterations.  This is a factor @@FACEX@@ below Exact-J and @@FACLOC@@ below Local-J in communication volume; it also uses fewer synchronizations than Exact-J, @@A9AHYSYNC@@ against @@A9AEXSYNC@@.  On \texttt{w8a}, the corresponding factor relative to Exact-J is @@W8AFAC@@.  The measured ratio $Q_T/T$ remains small compared with $d$, as required by Corollary~\ref{cor:bandwidth-factor}: @@QBARA9A0@@ on \texttt{a9a} and @@QBARW8A@@ on \texttt{w8a}.
 
-The margin over Exact-J and the margin over the first-order methods are of
-different sizes and should be read separately.  Against Exact-J the factor is
-two orders of magnitude and grows with $d$, @@FACEX@@ on \texttt{a9a} against
-@@W8AFAC@@ on \texttt{w8a}.  Against the communication-free surrogates it is far
-smaller at this accuracy and depends on the partition: @@FACLOC@@ over Local-J at
-$h=0$ and @@FACLOCW8A@@ on \texttt{w8a}, against @@FACLOCH1@@ at $h=1$, where the
-server shard is least representative and the $\beta D^2/T$ term of
-Corollary~\ref{cor:local} is what Local-J is paying.  The certified method is the
-only one of the family that is never the expensive choice in either comparison,
-and that, rather than a uniform factor, is what the accounting supports.
+The two margins are of different sizes and should be read separately: against
+Exact-J the factor is two orders of magnitude and grows with $d$, while against
+the communication-free surrogates it is single-digit at this accuracy ---
+@@FACLOCW8A@@ over Local-J on \texttt{w8a} --- and reaches @@FACLOCH1@@ at $h=1$, where the server
+shard is least representative and Local-J is paying the $\beta D^2/T$ term of
+Corollary~\ref{cor:local}.  The certified method is the only one of the family
+that is never the expensive choice in either comparison.
 
 A full-Jacobian iteration is expensive in scalar coordinates: under the accounting of Section~\ref{sec:setup}, one Exact-J iteration transmits $M(d^2+2d)$ coordinates, whereas one first-order iteration transmits $2Md$.  Their ratio is $(d+2)/2$, equal to @@IPRATA9A@@ on \texttt{a9a} and @@IPRATW8A@@ on \texttt{w8a}.  This explains why a method can use few outer iterations and still communicate more data: Exact-J needs @@A9AEXT@@ outer iterations on \texttt{a9a} against @@A9AEGT@@ for the first-order baseline, a ratio of @@TRATA9A@@, and still transmits @@FACEXNRRATIO@@ times its payload.  Across the three cells of Table~\ref{tab:tolerance}, at least one certified variant uses no more outer iterations than Exact-J while transmitting fewer scalar coordinates than every non-certified method shown in the table.
 
-That certified variants also use fewer outer iterations, and on \texttt{a9a} fewer synchronizations, than Exact-J is not a statement about the Jacobian surrogate, and we do not read it as one.  The four methods do not declare the same Jacobian-error bound to the inner model \eqref{eq:app-model} --- $\delta=0$ for Exact-J against the $\bar\delta=2\beta$ or $\delta_k^{\rm dir}$ that Theorem~\ref{thm:main} requires of the certified variants --- and the declared bound is what regularizes \eqref{eq:app-model} and so fixes the length of the trial step.  To test this, we ran Exact-J with its own exact Jacobian but with the Jacobian-error level of a certified variant declared to \eqref{eq:app-model}, changing nothing else.  It then reproduces that variant's iteration count: @@ABLEXBH0@@ and @@ABLEXDH0@@ on \texttt{a9a} at $h=0$, @@ABLEXBH1@@ and @@ABLEXDH1@@ at $h=1$, and @@ABLI3EXDLO@@ to @@ABLI3EXDHI@@ across Table~\ref{tab:dimension}, against the certified variants' @@ABLCEBH0@@/@@ABLCEDH0@@, @@ABLCEBH1@@/@@ABLCEDH1@@ and @@ABLI3CELO@@ to @@ABLI3CEHI@@ --- in place of the @@ABLEX0H0@@ and the @@ABLI3EX0LO@@ to @@ABLI3EX0HI@@ that Exact-J needs at $\delta=0$.  The iteration counts are therefore set by the declared level, not by the surrogate.  Which level is the cheaper one is then a property of the instance: swept for Exact-J alone, the outer iteration count falls over the whole range $\delta\in[0,16\beta]$ on \texttt{a9a}, is smallest at an interior level on I3 that moves to $0$ as $\beta$ grows, and is smallest at $\delta=0$ on I1, where any positive declared level stops the method inside the horizon.  These two columns therefore order declared levels on the instances shown and not Jacobians; on the rate \eqref{eq:known-rate} at $\delta=0$ remains the strongest guarantee in the family, and what the surrogate itself decides is the communication volume at a fixed accuracy.
+That certified variants also use fewer outer iterations, and on \texttt{a9a} fewer synchronizations, than Exact-J is not a statement about the Jacobian surrogate, and we do not read it as one.  The four methods do not declare the same Jacobian-error bound to the inner model \eqref{eq:app-model} --- $\delta=0$ for Exact-J against the $\bar\delta=2\beta$ or $\delta_k^{\rm dir}$ that Theorem~\ref{thm:main} requires of the certified variants --- and the declared bound is what regularizes \eqref{eq:app-model} and so fixes the length of the trial step.  To test this, we ran Exact-J with its own exact Jacobian but with the Jacobian-error level of a certified variant declared to \eqref{eq:app-model}, changing nothing else.  It then reproduces that variant's iteration count: @@ABLEXBH0@@ and @@ABLEXDH0@@ on \texttt{a9a} at $h=0$, @@ABLEXBH1@@ and @@ABLEXDH1@@ at $h=1$, and @@ABLI3EXDLO@@ to @@ABLI3EXDHI@@ across Table~\ref{tab:dimension}, against the certified variants' @@ABLCEBH0@@/@@ABLCEDH0@@, @@ABLCEBH1@@/@@ABLCEDH1@@ and @@ABLI3CELO@@ to @@ABLI3CEHI@@ --- in place of the @@ABLEX0H0@@ and the @@ABLI3EX0LO@@ to @@ABLI3EX0HI@@ that Exact-J needs at $\delta=0$.  The iteration counts are therefore set by the declared level, not by the surrogate.  Which level is the cheaper one is then a property of the instance: swept for Exact-J alone, the outer iteration count falls over the whole range $\delta\in[0,16\beta]$ on \texttt{a9a}, is smallest at an interior level on I3 that moves to $0$ as $\beta$ grows, and is smallest at $\delta=0$ on I1, where any positive declared level stops the method inside the horizon.
 
 \begin{figure}[t]
 \centering

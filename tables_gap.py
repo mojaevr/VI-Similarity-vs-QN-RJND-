@@ -110,12 +110,16 @@ if DIMG:
             str(d), fmt(dimrows[-1]['T_cert'], 3), fmt(dimrows[-1]['T_exact'], 3),
             '%.3f' % qt, ('--' if ratio is None else sci(ratio, 2)),
             sci(dimrows[-1]['periter'], 2)]) + '\\\\')
+    # Six short numeric columns are only ~54% of the text block at the default
+    # column separation, which reads as a stub under a full-width caption.  The
+    # slack is distributed between the columns so that the table fills the block,
+    # as Table 1 already does.
     open('figures/dimension_table_gap.tex', 'w').write(
-        '\\begin{tabular}{r rr r rr}\n\\hline\n'
+        '\\begin{tabular*}{\\textwidth}{@{\\extracolsep{\\fill}}r rr r rr}\n\\hline\n'
         '$d$ & \\multicolumn{2}{c}{$T$ to tolerance} & $Q_T/T$ & '
         '\\multicolumn{2}{c}{payload ratio}\\\\\n'
         ' & certified & Exact-J & & realized & $(2{+}Q_T/T)/(d{+}2)$\\\\\n\\hline\n'
-        + '\n'.join(lines) + '\n\\hline\n\\end{tabular}\n')
+        + '\n'.join(lines) + '\n\\hline\n\\end{tabular*}\n')
     json.dump(dimrows, open('table_extras_gapdim.json', 'w'))
     print('wrote figures/dimension_table_gap.tex')
 
