@@ -2,12 +2,7 @@
 \label{sec:experiments}
 
 \noindent
-The study tests four statements, each of which can fail: that curvature is worth
-communicating; that the certificate of Theorem~\ref{thm:main} replaces matrix
-payload by $q_k\ll p$ global products; that the measured similarity radius
-predicts what a free local surrogate costs, as Corollary~\ref{cor:local} asserts,
-while the certified correction removes that dependence; and that the $\delta
-D^{2}/T$ term of \eqref{eq:known-rate} is attained.
+The study tests three statements, each of which can fail: that communicating curvature can reduce total cost; that the certificate of Theorem~\ref{thm:main} can replace full-Jacobian communication by $q_k\ll d$ global JVPs; and that the $\delta D^{2}/T$ term of \eqref{eq:known-rate} is attained.
 Appendix~\ref{app:reproducibility} carries the auxiliary instances, the protocol
 and every secondary measurement.
 
@@ -21,57 +16,64 @@ perturbation,
   \log\bigl(1+e^{-b_jw^{\mathsf T}(a_j+r)}\bigr)-\tfrac{\gamma}{2}\norm{r}^2 ,
   \label{eq:instance}
 \end{equation}
-on \texttt{a9a} ($p=2d=246$) and \texttt{w8a} ($p=600$) over $M=25$ nodes, with
+on \texttt{a9a} (VI dimension $d=246$) and \texttt{w8a} ($d=600$) over $M=25$ nodes, with
 $R_w=1$, $R_r=1/4$ and $\gamma=R_w^2/4$, the smallest value for which
 \eqref{eq:instance} is monotone; it is not strongly monotone, $\mu=0$ exactly,
-and its Jacobian is nonsymmetric and $z$-dependent, so charging $Mp^2$ per
+and its Jacobian is nonsymmetric and $z$-dependent, so charging $Md^2$ per
 refresh is not an artefact of the instance.  Class-balanced feature shards
 indexed by $h\in[0,1]$ set the heterogeneity --- \texttt{a9a} at five levels with
 five seeds, \texttt{w8a} at $h=0$ --- and the similarity radius
-$\widehat\beta_{\rm sim}$ of \eqref{eq:beta-hat} is measured on each partition
-rather than planted.
+$\widehat\beta_{\rm sim}$ of \eqref{eq:beta-hat} is measured on each partition.
 
-All methods share the outer algorithm, the inner solver, the outer step
-\eqref{eq:outer-step} and the starting point, and differ only in the Jacobian
+All methods share the outer algorithm, the inner solver, the outer step and the starting point, and differ only in the Jacobian
 surrogate substituted into the regularized model \eqref{eq:app-model}: the
-comparison is between ways of obtaining curvature, not between algorithms.  With
-$B_k=\Pi^{\mathrm F}_{\mathcal B_\Gamma}(Y_kS_k^\dagger)$ the projected
-multisecant prior \eqref{eq:history-prior} from free residual secant pairs and
-$C_{k,r}$ the correction \eqref{eq:Jkr} bought by the $r$ tests already failed at
-iteration $k$, the surrogates and their declared model levels are
+comparison isolates the Jacobian surrogate rather than changes to the outer algorithm.  The label \textit{Local-J} below denotes the local-Jacobian baseline $J_k=\nabla F_1(v_k)$.  With
+$B_k=\Pi^{\mathrm F}_{\mathcal B_\beta}(Y_kS_k^\dagger)$ the projected
+residual-QN approximation \eqref{eq:projected-history-prior} built from stored residual secant pairs and
+$C_{k,r}$ the correction \eqref{eq:Jkr} obtained from the $r$ failed tests at
+iteration $k$, the surrogates and the Jacobian-error bounds used in their inner models are
 \begin{equation}
   \underbrace{\nabla F(v_k)}_{\text{Exact-J},\;\delta=0},\;\;
   \underbrace{\nabla F_1(v_k)}_{\text{Local-J},\;\delta=\beta},\;\;
-  \underbrace{\nabla F_1(v_k)+B_k}_{\text{uncertified},\;\bar\delta=\beta+\Gamma},\;\;
+  \underbrace{\nabla F_1(v_k)+B_k}_{\text{uncertified},\;\bar\delta=2\beta},\;\;
   \underbrace{\nabla F_1(v_k)+B_k+C_{k,r}}_{\text{certified}} ,
   \label{eq:surrogates}
 \end{equation}
-with $\Gamma=\beta$ throughout.  The certified pair is run with a cold and with a
-recycled prior, and each at that envelope $\bar\delta$, which is what
-Theorem~\ref{thm:main} requires, and at the level $\delta^{\rm dir}_k$ the
-accepted step certifies.  Extragradient on $F$ is the tuned first-order baseline,
-the one method with a fitted parameter.  Every count is taken at a fixed accuracy
---- the normalized natural residual \eqref{eq:nres} of the ergodic output --- and
-never at a fixed horizon.
+The uncertified surrogate is the method of Section~\ref{sec:qn} run at its a priori level $\bar\delta=2\beta$ of Proposition~\ref{prop:qn-envelope}; it is the row \textit{Residual multisecant} of Table~\ref{tab:tolerance} and the curve of the
+same name in Figures~\ref{fig:convergence} and~\ref{fig:mechanism}.
+The certified variants are run both with $B_k=0$ and with the QN approximation built from stored residual secants and previously computed residual JVPs.  For each choice of $B_k$ we report a run with the fixed value $\bar\delta=2\beta$ and a run with the step-dependent value $\delta^{\rm dir}_k$ selected by the directional procedure.  Extragradient on $F$ is the first-order baseline.
+
+The level $\delta$ enters a method twice, and the two roles are kept apart
+throughout: it is the Jacobian-error bound declared to the inner model
+\eqref{eq:app-model}, where it scales the regularizer and so fixes the length of
+the trial step, and it sets the dual step $\rho_k=(L_1/2)\norm{s_k}$ taken once a
+step is accepted.  Theorem~\ref{thm:main} requires the first to be a valid bound
+and the second to be taken at the accepted step, which is what the rows at the
+fixed value $\bar\delta=2\beta$ realize; the rows at $\delta^{\rm dir}_k$ declare
+a level the theorem does not license and are reported as a heuristic.
+
+Every count below is taken at a fixed accuracy and never at a fixed horizon.
+The accuracy is stated in the gap \eqref{eq:gap}, the quantity the rate theorems
+bound: a run stops at $\Gap(\widetilde z_T)\le@@GTOL@@\,\Gap(z_0)$, with
+$\Gap(z_0)$ evaluated at the common starting point and therefore the same number
+for every partition of a data set --- @@A9AGAP0@@ on \texttt{a9a} and
+@@W8AGAP0@@ on \texttt{w8a}.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.98\textwidth]{figures/convergence.eps}
-\caption{Residual \eqref{eq:nres} of the same runs against transmitted scalars
-(top) and accepted outer iterations (bottom), on (a) the least and (b) the most
+\caption{Gap of the same runs against transmitted scalars
+(top) and communication rounds (bottom), on (a) the least and (b) the most
 biased shard of \texttt{a9a} and (c) \texttt{w8a}.  Only the abscissa differs
-between the rows.  Every method is run to the tolerance, none to a common
-iteration count.}
+between the rows.}
 \label{fig:convergence}
 \end{figure}
 
 \begin{table}[t]
-\caption{Communication to reach $\operatorname{NRes}\le10^{-3}$: every method is
-run until it reaches the tolerance, so no entry is a horizon, and a parenthesized
-entry is the residual a run ends at when it does not reach it within its cap.
-Means over five seeds on \texttt{a9a}, one partition on \texttt{w8a}; the spread
-over seeds is at most @@SPREADCERT@@ for the certified rows and @@SPREADFREE@@
-for the free ones.}
+\caption{Communication to reach $\Gap(\widetilde z_T)\le@@GTOL@@\,\Gap(z_0)$;
+every method reaches it and is run until it does.  Means over five
+seeds on \texttt{a9a}, one partition on \texttt{w8a}; the spread over seeds is at
+most @@SPREADCERT@@ for the certified rows and @@SPREADFREE@@ for the local-only baselines.}
 \label{tab:tolerance}
 \centering
 \footnotesize
@@ -79,64 +81,49 @@ for the free ones.}
 \input{figures/tolerance_table.tex}
 \end{table}
 
-\paragraph{Communication at a fixed accuracy.}
+\paragraph{Communication, and the two cost axes.}
 \label{sec:comm}
-On \texttt{a9a} at the least biased shard the certified method with the recycled
-prior reaches the tolerance with @@A9AHYSCAL@@ scalars in @@A9AHYT@@ outer
-iterations, a factor @@FACEX@@ below the exact Jacobian, @@FACLOC@@ below the
-cheapest free surrogate and @@FACEG@@ below the baseline, and with fewer
-synchronizations than Exact-J; on \texttt{w8a} the factor over Exact-J is
-@@W8AFAC@@, growing with $p$ as Corollary~\ref{cor:bandwidth-factor} predicts,
-its hypothesis holding with room to spare at @@QBARA9A0@@ global products per
-accepted iteration.  Both methods and the baseline are run at the step
-their analysis prescribes, and at that step the iteration counts are far apart:
-Exact-J needs @@A9AEXT@@ outer iterations on \texttt{a9a} against @@A9AEGT@@ for
-the baseline, which does not reach the tolerance on \texttt{w8a} at all.  What
-the accounting adds is that the iteration count is not the cost.  One Jacobian
-refresh transmits $Mp^2=@@MP2A9A@@$ scalars against $2Mp$ for a first-order
-iteration, so it buys @@IPRATA9A@@ of them on \texttt{a9a} and @@IPRATW8A@@ on
-\texttt{w8a}; a first-order method that closed the iteration gap to within that
-factor would transmit less than the exact Jacobian despite being far slower per
-iteration, and one does: tuned over the grid of
-Appendix~\ref{app:reproducibility} the baseline reaches the tolerance in
-@@EGTUNT@@ iterations and @@EGTUNSCAL@@ scalars, a factor @@EGTUNFAC@@ below the
-@@A9AEXSCAL@@ of the exact Jacobian, while still needing @@EGTUNTRAT@@ times its
-iterations.  This is the separation \eqref{eq:exact-comm} predicts and it is
-invisible in an iteration count; the certified method is below both throughout,
-by @@FACEX@@ over the exact Jacobian and @@EGTUNFACHY@@ over the fitted
-baseline.
+On \texttt{a9a} at the least biased shard, the certified method with the QN approximation built from stored residual secants and previously computed residual JVPs reaches the tolerance with @@A9AHYSCAL@@ transmitted scalar coordinates in @@A9AHYT@@ outer iterations.  This is a factor @@FACEX@@ below Exact-J and @@FACLOC@@ below Local-J in communication volume; it also uses fewer synchronizations than Exact-J, @@A9AHYSYNC@@ against @@A9AEXSYNC@@.  On \texttt{w8a}, the corresponding factor relative to Exact-J is @@W8AFAC@@.  The measured ratio $Q_T/T$ remains small compared with $d$, as required by Corollary~\ref{cor:bandwidth-factor}: @@QBARA9A0@@ on \texttt{a9a} and @@QBARW8A@@ on \texttt{w8a}.
 
-\paragraph{What the certificate buys, and what a declared level costs.}
-A better prior makes an uncertified method worse: on \texttt{a9a} it lowers the
-median realized directional error of the bare local Jacobian from @@EDLOC@@ to
-@@EDMSEC@@ and costs @@FACMSECLOC@@ times the payload, while the certified method
-holds the same quantity at @@EDHYB@@.  A declared $\bar\delta$ is paid twice,
-regularizing the inner model \eqref{eq:app-model} with the factor $10$ and
-capping the outer step at $1/(27\bar\delta)$, and neither channel sees how
-accurate the prior is.  Accuracy is not the obstacle: at $h=0$ the local
-Jacobian is within @@LOCREL@@ of the global one in operator norm, and Local-J
-still needs
-@@A9ALOCT@@ iterations against @@A9AHYT@@, its step saturated at
-$1/(27\widehat\beta_{\rm sim})=@@LAMSATA9A@@$ from iteration @@LAMSATK@@ to the
-tolerance while the certified one passes @@LAMCERTK@@.  A declared level is a
-floor that a better surrogate lowers but does not remove, so what Local-J pays is
-proportional to $\widehat\beta_{\rm sim}$ --- slope @@LOCSLOPE@@, $R^2=@@LOCR2@@$
-over the @@NPART@@ partitions --- while the certified methods vary by a factor
-@@CERTFLAT@@ over the same range.  This is the $\beta D^2/T$ term of
-\eqref{eq:local-rate} paid in communication, and $\widehat\beta_{\rm sim}$ is
-computable before a surrogate is chosen.
+The margin over Exact-J and the margin over the first-order methods are of
+different sizes and should be read separately.  Against Exact-J the factor is
+two orders of magnitude and grows with $d$, @@FACEX@@ on \texttt{a9a} against
+@@W8AFAC@@ on \texttt{w8a}.  Against the communication-free surrogates it is far
+smaller at this accuracy and depends on the partition: @@FACLOC@@ over Local-J at
+$h=0$ and @@FACLOCW8A@@ on \texttt{w8a}, against @@FACLOCH1@@ at $h=1$, where the
+server shard is least representative and the $\beta D^2/T$ term of
+Corollary~\ref{cor:local} is what Local-J is paying.  The certified method is the
+only one of the family that is never the expensive choice in either comparison,
+and that, rather than a uniform factor, is what the accounting supports.
+
+A full-Jacobian iteration is expensive in scalar coordinates: under the accounting of Section~\ref{sec:setup}, one Exact-J iteration transmits $M(d^2+2d)$ coordinates, whereas one first-order iteration transmits $2Md$.  Their ratio is $(d+2)/2$, equal to @@IPRATA9A@@ on \texttt{a9a} and @@IPRATW8A@@ on \texttt{w8a}.  This explains why a method can use few outer iterations and still communicate more data: Exact-J needs @@A9AEXT@@ outer iterations on \texttt{a9a} against @@A9AEGT@@ for the first-order baseline, a ratio of @@TRATA9A@@, and still transmits @@FACEXNRRATIO@@ times its payload.  Across the three cells of Table~\ref{tab:tolerance}, at least one certified variant uses no more outer iterations than Exact-J while transmitting fewer scalar coordinates than every non-certified method shown in the table.
+
+That certified variants also use fewer outer iterations, and on \texttt{a9a} fewer synchronizations, than Exact-J is not a statement about the Jacobian surrogate, and we do not read it as one.  The four methods do not declare the same Jacobian-error bound to the inner model \eqref{eq:app-model} --- $\delta=0$ for Exact-J against the $\bar\delta=2\beta$ or $\delta_k^{\rm dir}$ that Theorem~\ref{thm:main} requires of the certified variants --- and the declared bound is what regularizes \eqref{eq:app-model} and so fixes the length of the trial step.  To test this, we ran Exact-J with its own exact Jacobian but with the Jacobian-error level of a certified variant declared to \eqref{eq:app-model}, changing nothing else.  It then reproduces that variant's iteration count: @@ABLEXBH0@@ and @@ABLEXDH0@@ on \texttt{a9a} at $h=0$, @@ABLEXBH1@@ and @@ABLEXDH1@@ at $h=1$, and @@ABLI3EXDLO@@ to @@ABLI3EXDHI@@ across Table~\ref{tab:dimension}, against the certified variants' @@ABLCEBH0@@/@@ABLCEDH0@@, @@ABLCEBH1@@/@@ABLCEDH1@@ and @@ABLI3CELO@@ to @@ABLI3CEHI@@ --- in place of the @@ABLEX0H0@@ and the @@ABLI3EX0LO@@ to @@ABLI3EX0HI@@ that Exact-J needs at $\delta=0$.  The iteration counts are therefore set by the declared level, not by the surrogate.  Which level is the cheaper one is then a property of the instance: swept for Exact-J alone, the outer iteration count falls over the whole range $\delta\in[0,16\beta]$ on \texttt{a9a}, is smallest at an interior level on I3 that moves to $0$ as $\beta$ grows, and is smallest at $\delta=0$ on I1, where any positive declared level stops the method inside the horizon.  These two columns therefore order declared levels on the instances shown and not Jacobians; on the rate \eqref{eq:known-rate} at $\delta=0$ remains the strongest guarantee in the family, and what the surrogate itself decides is the communication volume at a fixed accuracy.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/mechanism_rate.eps}
+\caption{(a) cumulative global JVPs $\sum_{j\le k}q_j$ on \texttt{a9a} for
+the pair that isolates the effect of reusing stored residual secants and JVPs --- the certified method with $\bar\delta=2\beta$
+with and without the QN approximation --- dashed for $h=0$ and solid for $h=1$;
+filled markers are the iteration reaching
+$\Gap\le@@GTOL@@\,\Gap(z_0)$, and
+the saving quoted below is read there and not at the right edge. (b) transmitted scalar coordinates to
+reach $\Gap\le@@GTOL@@\,\Gap(z_0)$ against the \emph{measured} radius
+\eqref{eq:beta-hat}, one point per partition, all @@NPART@@ of them for each
+method. (c) compensated gap on the rate copy of I3 at $\beta=0.4$, with
+the two fitted windows shaded and each curve stopped where its residual reaches
+the numerical resolution of the global JVP computations; a $T^{-3/2}$ law gives a bounded curve, a
+surviving $\delta D^2/T$ term a growing one.}
+\label{fig:mechanism}
+\end{figure}
 
 \paragraph{The rate, and where the claim ends.}
 Compensating the measured gap by $T^{3/2}$ separates the two bounds: the $\delta
 D^2/T$ term of Theorem~\ref{thm:known-uniform} is attained --- Local-J and the
-certified method at the fixed envelope have exponents @@RATESLLOC@@ and
-@@RATESLENV@@, both below $3/2$ --- and disappears at the directional level,
-which lies outside the hypotheses of the theorem, so that this is an empirical
-finding and locates the gap a sharper analysis would have to close.  Instance~I1
-delimits the claim: there the residual curvature is full rank and unaligned with
-the directions visited, curvature is worth communicating --- Exact-J needs
-@@I1TEX@@ outer iterations for $\operatorname{NRes}\le10^{-4}$ against @@I1TEG@@
-for the baseline --- and it is the substitute that fails, spending the whole
-worst-case budget.  The certificate avoids matrix traffic when the residual
-curvature is compressible in the visited directions; it does not manufacture
-curvature that is not there.
+certified method with the fixed value $\bar\delta=2\beta$ have exponents @@RATESLLOC@@ and
+@@RATESLENV@@, both below $3/2$.  Instance~I1
+delimits the claim: there the residual-Jacobian error is full rank and poorly aligned with
+the directions visited, full-Jacobian communication is beneficial in iteration count --- Exact-J needs
+@@I1TEXG@@ outer iterations against @@I1TEGG@@
+for the baseline --- and this is an instance where replacing the full Jacobian by sequential JVP corrections is not communication-efficient: the method reaches the worst-case JVP count.  The certificate is most effective when the Jacobian-approximation error is well represented by the directions encountered by the inner solves.

@@ -1,0 +1,64 @@
+a9a h=0 seed=0 Exact-J, delta=0            T=33
+a9a h=0 seed=0 Exact-J, delta=bar-delta    T=26
+a9a h=0 seed=0 Exact-J, delta=delta_k^dir  T=29
+a9a h=0 seed=0 certified, bar-delta        T=26
+a9a h=0 seed=0 certified, delta_k^dir      T=29
+a9a h=0 seed=1 Exact-J, delta=0            T=33
+a9a h=0 seed=1 Exact-J, delta=bar-delta    T=25
+a9a h=0 seed=1 Exact-J, delta=delta_k^dir  T=29
+a9a h=0 seed=1 certified, bar-delta        T=25
+a9a h=0 seed=1 certified, delta_k^dir      T=29
+a9a h=0 seed=2 Exact-J, delta=0            T=33
+a9a h=0 seed=2 Exact-J, delta=bar-delta    T=26
+a9a h=0 seed=2 Exact-J, delta=delta_k^dir  T=29
+a9a h=0 seed=2 certified, bar-delta        T=26
+a9a h=0 seed=2 certified, delta_k^dir      T=29
+a9a h=0 seed=3 Exact-J, delta=0            T=33
+a9a h=0 seed=3 Exact-J, delta=bar-delta    T=26
+a9a h=0 seed=3 Exact-J, delta=delta_k^dir  T=29
+a9a h=0 seed=3 certified, bar-delta        T=26
+a9a h=0 seed=3 certified, delta_k^dir      T=29
+a9a h=0 seed=4 Exact-J, delta=0            T=33
+a9a h=0 seed=4 Exact-J, delta=bar-delta    T=26
+a9a h=0 seed=4 Exact-J, delta=delta_k^dir  T=30
+a9a h=0 seed=4 certified, bar-delta        T=26
+a9a h=0 seed=4 certified, delta_k^dir      T=30
+a9a h=1 seed=0 Exact-J, delta=0            T=33
+a9a h=1 seed=0 Exact-J, delta=bar-delta    T=15
+a9a h=1 seed=0 Exact-J, delta=delta_k^dir  T=26
+a9a h=1 seed=0 certified, bar-delta        T=15
+a9a h=1 seed=0 certified, delta_k^dir      T=26
+a9a h=1 seed=1 Exact-J, delta=0            T=33
+a9a h=1 seed=1 Exact-J, delta=bar-delta    T=17
+a9a h=1 seed=1 Exact-J, delta=delta_k^dir  T=27
+a9a h=1 seed=1 certified, bar-delta        T=17
+a9a h=1 seed=1 certified, delta_k^dir      T=27
+a9a h=1 seed=2 Exact-J, delta=0            T=33
+a9a h=1 seed=2 Exact-J, delta=bar-delta    T=15
+a9a h=1 seed=2 Exact-J, delta=delta_k^dir  T=26
+a9a h=1 seed=2 certified, bar-delta        T=15
+a9a h=1 seed=2 certified, delta_k^dir      T=26
+a9a h=1 seed=3 Exact-J, delta=0            T=33
+a9a h=1 seed=3 Exact-J, delta=bar-delta    T=13
+a9a h=1 seed=3 Exact-J, delta=delta_k^dir  T=26
+a9a h=1 seed=3 certified, bar-delta        T=13
+a9a h=1 seed=3 certified, delta_k^dir      T=27
+a9a h=1 seed=4 Exact-J, delta=0            T=33
+a9a h=1 seed=4 Exact-J, delta=bar-delta    T=15
+a9a h=1 seed=4 Exact-J, delta=delta_k^dir  T=26
+a9a h=1 seed=4 certified, bar-delta        T=15
+a9a h=1 seed=4 certified, delta_k^dir      T=26
+
+means over seeds/replicas, T to Gap <= 0.001 Gap(z_0)
+  a9a, h=0
+    Exact-J, delta=0            33.0
+    Exact-J, delta=bar-delta    25.8
+    Exact-J, delta=delta_k^dir  29.2
+    certified, bar-delta        25.8
+    certified, delta_k^dir      29.2
+  a9a, h=1
+    Exact-J, delta=0            33.0
+    Exact-J, delta=bar-delta    15.0
+    Exact-J, delta=delta_k^dir  26.2
+    certified, bar-delta        15.0
+    certified, delta_k^dir      26.4

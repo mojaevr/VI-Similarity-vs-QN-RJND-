@@ -28,6 +28,20 @@ RR = _load('res_rate.json')
 ED = _load('res_edir.json')
 EI3 = _load('res_edir_i3.json')
 GAP = _load('res_gap.json')
+# Section 6 states its tolerance in the gap.  These are the same configurations
+# as res_i2 / res_w8a / res_sweeplong / res_egplain, stopped at
+# Gap <= GTOL * Gap(z_0) instead of at NRes <= 1e-3; table_extras_gap.json is
+# what tables_gap.py derived from them, so a number in the text and the cell of
+# Table 1 reporting it come from one computation.
+GTOLR = []
+for _p in sorted(glob.glob('shards_gap/*.json')):
+    GTOLR += json.load(open(_p))
+GX = (json.load(open('table_extras_gap.json'))
+      if os.path.exists('table_extras_gap.json') else {'cells': {}, 'spread': {}})
+GCELL = GX['cells']
+ABLG = _load('res_ablation_level_gap_a9a.json', 'res_ablation_level_gap_i3.json',
+             'res_ablation_level_gap_sweep.json')
+I1G = {r.get('method'): r for r in _load('res_i1_gap.json')}
 FORCED = json.load(open('res_forced.json')) if os.path.exists('res_forced.json') else {}
 VER = json.load(open('verify_out.json')) if os.path.exists('verify_out.json') else {}
 INNER = json.load(open('res_inner.json')) if os.path.exists('res_inner.json') else {}
@@ -121,6 +135,25 @@ def eg2(key):
     return next(r for r in R2 if r.get('method') == 'extragradient')[key]
 
 
+# --- the same three accessors read in the gap.  `key` is one of 'T', 'scal',
+# --- 'sync'; a cell that no run of it reached returns None, exactly as above.
+def g(ds, h, m, key='scal'):
+    d = GCELL.get('%s|%g|%s' % (ds, h, m))
+    return None if not d or not d['nok'] else d[key]
+
+
+def g9(h, m, key='scal'):
+    return g('a9a', h, m, key)
+
+
+def gw(h, m, key='scal'):
+    return g('w8a', h, m, key)
+
+
+def gcellraw(ds, h, m):
+    return GCELL.get('%s|%g|%s' % (ds, h, m))
+
+
 def i1(m, key='nres_end'):
     rs = [r for r in R1 if r['method'] == m]
     return rs[0][key] if rs else None
@@ -183,20 +216,36 @@ if _dc:
         'the envelope runs must sit at bar-delta on every iteration'
 
 # ------------------------------------------------------------------ 6.2 tolerance
-V['A9AHYSCAL'] = sci(a9(0.0, 'hybrid', 'scal_tol'))
-V['A9AHYT'] = dec(a9(0.0, 'hybrid', 'T_tol'), 1)
-V['A9AHYSYNC'] = num(a9(0.0, 'hybrid', 'sync_tol'), 0)
-V['A9AEXSYNC'] = num(a9(0.0, 'exact', 'sync_tol'), 0)
-V['A9AEXT'] = num(a9(0.0, 'exact', 'T_tol'), 0)
-V['A9AEXSCAL'] = sci(a9(0.0, 'exact', 'scal_tol'))
-V['A9AEGSCAL'] = sci(eg2('scal_tol'))
-V['A9AEGT'] = intg(eg2('T_tol'))
-V['A9ALOCT'] = cnt(a9long(0.0, 'local', 'T_tol'))
+# Table 1 and every factor Section 6 quotes from it are read in the gap; the
+# NRes reading of the same runs stays available under the *NR keys, which the
+# appendix uses where it compares the two.
+V['GTOL'] = '10^{-3}'
+V['A9AGAP0'] = dec(GCELL['a9a|0|hybrid']['gap0'], 3)
+V['W8AGAP0'] = dec(GCELL['w8a|0|hybrid']['gap0'], 3)
+V['A9AHYSCAL'] = sci(g9(0.0, 'hybrid'))
+V['A9AHYT'] = dec(g9(0.0, 'hybrid', 'T'), 1)
+V['A9AHYSYNC'] = num(g9(0.0, 'hybrid', 'sync'), 0)
+V['A9AEXSYNC'] = num(g9(0.0, 'exact', 'sync'), 0)
+V['A9AEXT'] = num(g9(0.0, 'exact', 'T'), 0)
+V['A9AEXSCAL'] = sci(g9(0.0, 'exact'))
+V['A9AEGSCAL'] = sci(g9(0.0, 'extragradient'))
+V['A9AEGT'] = intg(g9(0.0, 'extragradient', 'T'))
+V['A9ALOCT'] = cnt(g9(0.0, 'local', 'T'))
+V['A9AMSECT'] = cnt(g9(0.0, 'msec', 'T'))
+V['A9ALOCSCAL'] = sci(g9(0.0, 'local'))
 V['A9ALOC45'] = num(a9(0.0, 'local', 'nres'), 3)
-V['FACEX'] = num(a9(0.0, 'exact', 'scal_tol') / a9(0.0, 'hybrid', 'scal_tol'), 0)
-V['FACLAZY'] = num(a9(0.0, 'exact-lazy5', 'scal_tol') / a9(0.0, 'hybrid', 'scal_tol'), 0)
-V['FACLOC'] = num(a9long(0.0, 'local', 'scal_tol') / a9(0.0, 'hybrid', 'scal_tol'), 0)
-V['FACEG'] = num(eg2('scal_tol') / a9(0.0, 'hybrid', 'scal_tol'), 0)
+V['FACEX'] = num(g9(0.0, 'exact') / g9(0.0, 'hybrid'), 0)
+V['FACLAZY'] = num(g9(0.0, 'exact-lazy5') / g9(0.0, 'hybrid'), 0)
+V['FACLOC'] = dec(g9(0.0, 'local') / g9(0.0, 'hybrid'), 1)
+V['FACLOCH1'] = num(g9(1.0, 'local') / g9(1.0, 'hybrid'), 0)
+V['FACLOCW8A'] = dec(gw(0.0, 'local') / gw(0.0, 'hybrid'), 1)
+V['FACEG'] = num(g9(0.0, 'extragradient') / g9(0.0, 'hybrid'), 0)
+V['FACMSEC'] = dec(g9(0.0, 'msec') / g9(0.0, 'hybrid'), 1)
+# the same four factors in the natural residual, for the appendix
+V['FACEXNR'] = num(a9(0.0, 'exact', 'scal_tol') / a9(0.0, 'hybrid', 'scal_tol'), 0)
+V['FACLOCNR'] = num(a9long(0.0, 'local', 'scal_tol') / a9(0.0, 'hybrid', 'scal_tol'), 0)
+V['FACEGNR'] = num(eg2('scal_tol') / a9(0.0, 'hybrid', 'scal_tol'), 0)
+V['A9ALOCTNR'] = cnt(a9long(0.0, 'local', 'T_tol'))
 # The fitted-step baseline is no longer what Section 6 reports, but it is the
 # reference the accounting point is best seen against, and the runs are kept.
 _egt = next(r for r in R2 if r.get('method') == 'extragradient')
@@ -230,27 +279,26 @@ V['ALTMAX'] = pct(max(abs(_r0b / _r0a - 1), abs(_r1b / _r1a - 1)))
 
 _hy = [r['scal_tol'] for r in SW2 if r['h'] == 0.0 and r['method'] == 'hybrid']
 V['SPREADHY'] = pct((max(_hy) - min(_hy)) / np.mean(_hy))
-_sp = json.load(open('table_extras.json'))['spread']
+_sp = GX['spread']                    # keys are 'dataset|h|method'
 V['SPREADMAX'] = pct(max(_sp.values()))
 V['SPREADFREE'] = pct(max(v for k, v in _sp.items()
-                          if k.split('|')[1] in ('local', 'msec')))
+                          if k.split('|')[2] in ('local', 'msec')))
 V['SPREADCERT'] = pct(max(v for k, v in _sp.items()
-                          if k.split('|')[1].startswith(('cold', 'hybrid'))))
+                          if k.split('|')[2].startswith(('cold', 'hybrid'))))
 V['LONGCAP'] = intg(max(r['cap'] for r in SL))
-V['W8AEXSCAL'] = sci(w8(0.0, 'exact', 'scal_tol'))
-V['W8AHYSCAL'] = sci(w8(0.0, 'hybrid', 'scal_tol'))
-V['W8AFAC'] = num(w8(0.0, 'exact', 'scal_tol') / w8(0.0, 'hybrid', 'scal_tol'), 0)
+V['W8AEXSCAL'] = sci(gw(0.0, 'exact'))
+V['W8AHYSCAL'] = sci(gw(0.0, 'hybrid'))
+V['W8AHYT'] = dec(gw(0.0, 'hybrid', 'T'), 1)
+V['W8AEXT'] = num(gw(0.0, 'exact', 'T'), 0)
+V['W8AEGT'] = intg(gw(0.0, 'extragradient', 'T'))
+V['W8AEGSCAL'] = sci(gw(0.0, 'extragradient'))
+V['W8AFAC'] = num(gw(0.0, 'exact') / gw(0.0, 'hybrid'), 0)
 _wegp = EGP.get('w8a')
 _weg_s = _wegp['scal_tol'] if _wegp else w8(None, 'extragradient', 'scal_tol')
 _weg_T = _wegp['T_tol'] if _wegp else w8(None, 'extragradient', 'T_tol')
-V['W8ACMP'] = (
-    'against %s for the first-order baseline' % sci(_weg_s) if _weg_s else
-    'while the first-order baseline does not reach it within %s iterations '
-    'and %s scalars, stopping at $\\operatorname{NRes}=%s$'
-    % (intg(_wegp['T_end'] if _wegp else w8(None, 'extragradient', 'T_end')),
-       sci(_wegp['scal_end'] if _wegp else w8(None, 'extragradient', 'scal_end')),
-       sci(_wegp['nres_end'] if _wegp else w8(None, 'extragradient', 'nres_end'),
-           2).strip('$')))
+# In the gap the baseline reaches the tolerance on w8a as well, which it does
+# not in the natural residual; the phrasing no longer has to cover both cases.
+V['W8ACMP'] = 'against %s for the first-order baseline' % sci(gw(0.0, 'extragradient'))
 
 # ------------------------------------------------- iterations against payload
 # The two rows of Figure 1 differ in nothing but the abscissa.  What separates
@@ -264,19 +312,16 @@ def _iprat(p):
 
 V['IPRATA9A'] = num(_iprat(P2['p']), 0)
 V['IPRATW8A'] = num(_iprat(PW['p']), 0)
-V['TRATA9A'] = dec(eg2('T_tol') / a9(0.0, 'exact', 'T_tol'), 1)
-_wt = _wegp['T_tol'] if _wegp else w8(None, 'extragradient', 'T_tol')
-V['TRATW8A'] = (dec(_wt / w8(0.0, 'exact', 'T_tol'), 1) if _wt else
-                'more than %s' % num((_wegp['T_end'] if _wegp else 0)
-                                     / w8(0.0, 'exact', 'T_tol'), 0))
+V['TRATA9A'] = dec(g9(0.0, 'extragradient', 'T') / g9(0.0, 'exact', 'T'), 1)
+V['TRATW8A'] = dec(gw(0.0, 'extragradient', 'T') / gw(0.0, 'exact', 'T'), 1)
 # the certified method gives up nothing in the iteration count: the largest
 # ratio over the three cells of Figure 1 and the four certified rows of Table 1
-_certit = max([a9(h, m, 'T_tol') / a9(h, 'exact', 'T_tol')
+_certit = max([g9(h, m, 'T') / g9(h, 'exact', 'T')
                for h in (0.0, 1.0)
                for m in ('cold', 'hybrid', 'cold-self', 'hybrid-self')]
-              + [w8(0.0, m, 'T_tol') / w8(0.0, 'exact', 'T_tol')
+              + [gw(0.0, m, 'T') / gw(0.0, 'exact', 'T')
                  for m in ('cold', 'hybrid', 'cold-self', 'hybrid-self')
-                 if w8(0.0, m, 'T_tol')])
+                 if gw(0.0, m, 'T')])
 V['CERTITEX'] = dec(_certit, 2)
 
 # ------------------------------------- the ergodic output against the last iterate
@@ -459,8 +504,51 @@ def qbar(h, m):
     return float(np.mean([sum(r['q_series'][:r['T_tol']]) / r['T_tol'] for r in rs]))
 
 
-V['QBARA9A0'] = num(qbar(0.0, 'hybrid'), 2)
-V['QBARA9A1'] = num(qbar(1.0, 'hybrid'), 2)
+def gqbar(ds, h, m):
+    """Global JVPs per accepted iteration up to the gap tolerance."""
+    rs = [r for r in GTOLR if r['dataset'] == ds and r['h'] == h
+          and r['method'] == m and r['T_gtol']]
+    return float(np.mean([r['Q_gtol'] / r['T_gtol'] for r in rs]))
+
+
+# --- the declared-level ablation, read in the gap.  Exact-J is re-run with its
+# --- own Jacobian and its own outer rule but with the level a certified run
+# --- declares to the inner model; nothing else about the method changes.
+def _abl(inst, lab, **sel):
+    v = [r['T'] for r in ABLG if r['inst'] == inst and r['run'] == lab
+         and r.get('job') != 'sweep' and r['T'] is not None
+         and all(r.get(k) == val for k, val in sel.items())]
+    return float(np.mean(v)) if v else None
+
+
+for _h, _t in ((0.0, '0'), (1.0, '1')):
+    V['ABLEX0H' + _t] = dec(_abl('a9a', 'Exact-J, delta=0', h=_h), 1)
+    V['ABLEXBH' + _t] = dec(_abl('a9a', 'Exact-J, delta=bar-delta', h=_h), 1)
+    V['ABLEXDH' + _t] = dec(_abl('a9a', 'Exact-J, delta=delta_k^dir', h=_h), 1)
+    V['ABLCEBH' + _t] = dec(_abl('a9a', 'certified, bar-delta', h=_h), 1)
+    V['ABLCEDH' + _t] = dec(_abl('a9a', 'certified, delta_k^dir', h=_h), 1)
+_ps = sorted(set(r['p'] for r in ABLG if r['inst'] == 'I3'))
+if _ps:
+    V['ABLI3EX0LO'] = dec(_abl('I3', 'Exact-J, delta=0', p=_ps[0]), 1)
+    V['ABLI3EX0HI'] = dec(_abl('I3', 'Exact-J, delta=0', p=_ps[-1]), 1)
+    V['ABLI3EXDLO'] = dec(_abl('I3', 'Exact-J, delta=delta_k^dir', p=_ps[0]), 1)
+    V['ABLI3EXDHI'] = dec(_abl('I3', 'Exact-J, delta=delta_k^dir', p=_ps[-1]), 1)
+    V['ABLI3CELO'] = dec(_abl('I3', 'certified, delta_k^dir', p=_ps[0]), 1)
+    V['ABLI3CEHI'] = dec(_abl('I3', 'certified, delta_k^dir', p=_ps[-1]), 1)
+# I1 in the gap: the two methods the rate paragraph quotes
+if I1G:
+    V['I1TEXG'] = intg(I1G['exact']['T_gtol'])
+    V['I1TEGG'] = intg(I1G['extragradient']['T_gtol'])
+    V['I1EGFACG'] = num(I1G['extragradient']['T_gtol'] / I1G['exact']['T_gtol'], 0)
+
+V['FACEXNRRATIO'] = dec(g9(0.0, 'exact') / g9(0.0, 'extragradient'), 1)
+V['QBARA9A0'] = num(gqbar('a9a', 0.0, 'hybrid'), 2)
+V['QBARA9A1'] = num(gqbar('a9a', 1.0, 'hybrid'), 2)
+V['QBARW8A'] = num(gqbar('w8a', 0.0, 'hybrid'), 2)
+# mean inner solves per accepted iteration: one for the accepted step and one
+# per failed certificate test, i.e. 1 + Q_T/T
+V['INNERA9A0'] = num(1 + gqbar('a9a', 0.0, 'hybrid'), 2)
+V['INNERA9A1'] = num(1 + gqbar('a9a', 1.0, 'hybrid'), 2)
 _qd = [float(np.mean([r['Q_end'] / r['T_end'] for r in DIM
                       if r['p'] == p and r['method'] == 'hybrid-self']))
        for p in sorted(set(r['p'] for r in DIM))]

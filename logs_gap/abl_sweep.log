@@ -1,0 +1,70 @@
+a9a h=0        delta= 0.00*beta  T=33
+a9a h=0        delta= 0.03*beta  T=32
+a9a h=0        delta= 0.10*beta  T=32
+a9a h=0        delta= 0.25*beta  T=30
+a9a h=0        delta= 0.50*beta  T=29
+a9a h=0        delta= 1.00*beta  T=28
+a9a h=0        delta= 2.00*beta  T=26
+a9a h=0        delta= 4.00*beta  T=23
+a9a h=0        delta= 8.00*beta  T=19
+a9a h=0        delta=16.00*beta  T=15
+a9a h=1        delta= 0.00*beta  T=33
+a9a h=1        delta= 0.03*beta  T=30
+a9a h=1        delta= 0.10*beta  T=28
+a9a h=1        delta= 0.25*beta  T=25
+a9a h=1        delta= 0.50*beta  T=22
+a9a h=1        delta= 1.00*beta  T=19
+a9a h=1        delta= 2.00*beta  T=15
+a9a h=1        delta= 4.00*beta  T=12
+a9a h=1        delta= 8.00*beta  T=10
+a9a h=1        delta=16.00*beta  T=10
+I3 b=0.02      delta= 0.00*beta  T=54
+I3 b=0.02      delta= 0.03*beta  T=52
+I3 b=0.02      delta= 0.10*beta  T=48
+I3 b=0.02      delta= 0.25*beta  T=45
+I3 b=0.02      delta= 0.50*beta  T=44
+I3 b=0.02      delta= 1.00*beta  T=34
+I3 b=0.02      delta= 2.00*beta  T=49
+I3 b=0.02      delta= 4.00*beta  T=77
+I3 b=0.02      delta= 8.00*beta  T=114
+I3 b=0.02      delta=16.00*beta  T=183
+I3 b=0.2       delta= 0.00*beta  T=54
+I3 b=0.2       delta= 0.03*beta  T=45
+I3 b=0.2       delta= 0.10*beta  T=34
+I3 b=0.2       delta= 0.25*beta  T=61
+I3 b=0.2       delta= 0.50*beta  T=83
+I3 b=0.2       delta= 1.00*beta  T=137
+I3 b=0.2       delta= 2.00*beta  T=None
+I3 b=0.2       delta= 4.00*beta  T=None
+I3 b=0.2       delta= 8.00*beta  T=None
+I3 b=0.2       delta=16.00*beta  T=None
+I3 b=0.8       delta= 0.00*beta  T=54
+I3 b=0.8       delta= 0.03*beta  T=47
+I3 b=0.8       delta= 0.10*beta  T=77
+I3 b=0.8       delta= 0.25*beta  T=137
+I3 b=0.8       delta= 0.50*beta  T=None
+I3 b=0.8       delta= 1.00*beta  T=None
+I3 b=0.8       delta= 2.00*beta  T=None
+I3 b=0.8       delta= 4.00*beta  T=None
+I3 b=0.8       delta= 8.00*beta  T=None
+I3 b=0.8       delta=16.00*beta  T=None
+I1             delta= 0.00*beta  T=11
+I1             delta= 0.03*beta  T=None
+I1             delta= 0.10*beta  T=None
+I1             delta= 0.25*beta  T=None
+I1             delta= 0.50*beta  T=None
+I1             delta= 1.00*beta  T=None
+I1             delta= 2.00*beta  T=None
+I1             delta= 4.00*beta  T=None
+I1             delta= 8.00*beta  T=None
+I1             delta=16.00*beta  T=None
+
+means over seeds/replicas, T to Gap <= 0.001 Gap(z_0)
+  T for Exact-J as the declared level sweeps 0 .. 16 beta
+    delta/beta            0   0.03    0.1   0.25    0.5      1      2      4      8     16
+    a9a h=0              33     32     32     30     29     28     26     23     19     15
+    a9a h=1              33     30     28     25     22     19     15     12     10     10
+    I3 b=0.02            54     52     48     45     44     34     49     77    114    183
+    I3 b=0.2             54     45     34     61     83    137      -      -      -      -
+    I3 b=0.8             54     47     77    137      -      -      -      -      -      -
+    I1                   11      -      -      -      -      -      -      -      -      -

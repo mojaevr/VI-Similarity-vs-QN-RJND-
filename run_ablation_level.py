@@ -83,18 +83,31 @@ from problems import (CubicBilinear, PlantedSimilarity,        # noqa: E402
 
 TOL = 1e-3
 
+# The section states its tolerance in the gap, the quantity the rate theorems
+# bound, rather than in the natural residual.  GAP switches this script to the
+# same reading: the trajectories are unchanged and only the iteration at which
+# each run is cut differs.  Gap(z_0) is evaluated at the common starting point,
+# so the threshold is the same for every partition of an instance.
+GAP = '--gap' in sys.argv
+GTOL = 1e-3
 
-def T_at(hist, tol=TOL):
-    r = next((x for x in hist if x['nres'] <= tol), None)
+
+def T_at(hist, tol=TOL, gtol=None):
+    if gtol is not None:
+        r = next((x for x in hist if x['gap'] <= gtol), None)
+    else:
+        r = next((x for x in hist if x['nres'] <= tol), None)
     return (r['k'] + 1) if r else None
 
 
 def run(P, L1, beta, mode, dbar, tol=TOL, **kw):
     core.FORCE_DBAR = dbar
     t = time.time()
-    hist = core.viji(P, mode, kw.pop('T'), L1, beta=beta, Gamma=beta, **kw)
+    gtol = GTOL * core.dual_gap(P, P.z0) if GAP else None
+    hist = core.viji(P, mode, kw.pop('T'), L1, beta=beta, Gamma=beta,
+                     gtol=gtol, **kw)
     core.FORCE_DBAR = None
-    return T_at(hist, tol), time.time() - t
+    return T_at(hist, tol, gtol), time.time() - t
 
 
 def a9a_cells(res):
@@ -169,7 +182,8 @@ def level_sweep(res):
 
 
 def summary(res):
-    print('\nmeans over seeds/replicas, T to NRes <= %g' % TOL)
+    print('\nmeans over seeds/replicas, T to %s'
+          % ('Gap <= %g Gap(z_0)' % GTOL if GAP else 'NRes <= %g' % TOL))
     for h in (0.0, 1.0):
         rows = [r for r in res if r['inst'] == 'a9a' and r.get('h') == h
                 and r.get('job') != 'sweep']
@@ -202,8 +216,10 @@ def summary(res):
 
 
 def main():
-    job = sys.argv[1] if len(sys.argv) > 1 else 'all'
-    out = sys.argv[2] if len(sys.argv) > 2 else 'res_ablation_level.json'
+    pos = [x for x in sys.argv[1:] if not x.startswith('--')]
+    job = pos[0] if pos else 'all'
+    out = pos[1] if len(pos) > 1 else ('res_ablation_level%s.json'
+                                       % ('_gap' if GAP else ''))
     res = []
     if job in ('a9a', 'all'):
         a9a_cells(res)

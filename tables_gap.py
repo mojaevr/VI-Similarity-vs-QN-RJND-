@@ -63,6 +63,26 @@ open('figures/tolerance_table_gap.tex', 'w').write(
     hdr + '\n'.join(lines) + '\n\\hline\n\\end{tabular}\n')
 print('wrote figures/tolerance_table_gap.tex\n')
 
+# The spread over seeds quoted in the caption, and the cell values fill.py needs,
+# written once here so that the table and the text cannot disagree.
+_sp, _cells = {}, {}
+for title, blk, _n in BLOCKS:
+    ds = 'w8a' if 'w8a' in title else 'a9a'
+    h = 1.0 if '$h=1$' in title else 0.0
+    for m in METHODS:
+        d = blk.get(m)
+        if not d:
+            continue
+        _cells['%s|%g|%s' % (ds, h, m)] = dict(
+            T=d['T'], scal=d['scal'], sync=d['sync'], nok=d['nok'], n=d['n'],
+            gap_end=d['gap_end'], gap0=d['gap0'])
+        v = [x for x in d['scal_all'] if x is not None]
+        if len(v) > 1:
+            _sp['%s|%g|%s' % (ds, h, m)] = 0.5 * (max(v) - min(v)) / float(np.mean(v))
+json.dump(dict(spread=_sp, cells=_cells, gtol=1e-3),
+          open('table_extras_gap.json', 'w'))
+print('wrote table_extras_gap.json')
+
 # ------------------------------------------------------------------ comparison
 print('%-26s %-28s %-28s' % ('', 'GAP <= 1e-3 Gap(z0)', 'NRes <= 1e-3'))
 for title, blk, nb in BLOCKS:

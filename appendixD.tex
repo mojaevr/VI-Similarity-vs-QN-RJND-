@@ -141,7 +141,7 @@ constant its analysis prescribes.  A fitted step is nevertheless what a
 practitioner would use, and it is worth a great deal here: over
 $c\in\{0.5, 1, 2, 3, 4, 6, 8, 12\}$ the best of the grid is $c=6$ on \texttt{a9a},
 reaching the tolerance in 1\,463 iterations and $1.80\cdot10^{7}$ scalars against
-21\,261 and $2.62\cdot10^{8}$ at $c=1$, and $c=8$ on \texttt{w8a}; both
+2\,084 and $2.56\cdot10^{7}$ at $c=1$, and $c=8$ on \texttt{w8a}; both
 lie past the range in which extragradient is guaranteed to converge.  On I1 the
 best of the grid is $c=1$, the guaranteed step itself.  Section
 \ref{sec:comm} quotes the fitted run wherever the comparison turns on the
@@ -156,19 +156,19 @@ first-order baseline at the coarse end.
 Exact-J needs the fewest outer iterations of all methods and its curve
 nevertheless ends furthest to the right of all, past even the tuned first-order
 baseline: one full Jacobian reduction transmits $Mp^2=1.51\cdot10^{6}$ scalars, so its
-38 iterations on \texttt{a9a} cost $5.80\cdot10^{7}$ against the
-$2.62\cdot10^{8}$ that extragradient spends over 21\,261 iterations at $2Mp$
-each; on \texttt{w8a} the same comparison is $4.06\cdot10^{8}$ while the first-order baseline does not reach it within 33\,400 iterations and $1.00\cdot10^{9}$ scalars, stopping at $\operatorname{NRes}=2.6\cdot10^{-3}$.  The two
+33 iterations on \texttt{a9a} cost $5.03\cdot10^{7}$ against the
+$2.56\cdot10^{7}$ that extragradient spends over 2\,084 iterations at $2Mp$
+each; on \texttt{w8a} the same comparison is $3.79\cdot10^{8}$ against $9.20\cdot10^{7}$ for the first-order baseline.  The two
 factors behind that reversal move differently.  The per-iteration payload ratio
 $(Mp^2+2Mp)/(2Mp)=(p+2)/2$ is 124 on \texttt{a9a} and 301 on
 \texttt{w8a} and grows linearly in $p$; the iteration ratio the baseline pays is
-559.5 and more than 742 and is, on these two instances, the same number.
+63.2 and 73.0 and is, on these two instances, the same number.
 The baseline overtakes the exact Jacobian in payload exactly when the first
 exceeds the second, which is the whole of its standing in the top row of
 Figure~\ref{fig:convergence}; and it rests on a step tuned past the range in
 which extragradient is guaranteed to converge, without which it does not reach
 the tolerance at all.  Second, the free surrogates converge, and slowly: Local-J
-needs 2\,525 outer iterations against 27.6, and at $T=45$ it is still
+needs 245 outer iterations against 25.8, and at $T=45$ it is still
 at $\operatorname{NRes}=0.076$.  That is what Corollary~\ref{cor:local}
 asserts: the additional $\beta D^2/T$ term does not arrest the method, it costs a
 factor in $T$.  Their iterations being cheap, Local-J at this shard still ends
@@ -196,8 +196,8 @@ surviving $\delta D^2/T$ term a growing one.}
 \paragraph{The product budget, and what recycling saves.}
 Panel~(a) of Figure~\ref{fig:mechanism} shows where the payload of the certified
 method goes.  Up to the target accuracy the budget is essentially one global
-product per accepted iteration: 1.37 on \texttt{a9a} at $h=0$ and
-2.14 at $h=1$ at the fixed envelope, and exactly 1.00 at every
+product per accepted iteration: 1.22 on \texttt{a9a} at $h=0$ and
+1.76 at $h=1$ at the fixed envelope, and exactly 1.00 at every
 dimension of the I3 sweep at the directional level, which is the level that
 reaches the tolerance there; in the latter the first candidate is accepted at
 every iteration up to the tolerance.  The steep growth afterwards is the
@@ -234,7 +234,7 @@ operator norm by at most $\Gamma$, and it caps the outer step
 \eqref{eq:outer-step} at $1/(27\bar\delta)$: on \texttt{a9a} at $h=0$ the free
 surrogate reaches the saturated value $1/(27\widehat\beta_{\rm
 sim})=6.75$ by iteration 60 and is still there at the
-tolerance, 2\,525 iterations in, whereas the certified step, whose
+tolerance, 245 iterations in, whereas the certified step, whose
 $\beta_k$ follows $\norm{s_k}$ down, has reached $1.8\cdot10^{5}$ at its own
 tolerance and Exact-J 7\,958 at its.
 Neither channel sees the accuracy of the prior, which is why two structurally
