@@ -13,8 +13,16 @@ from tables import cell as _nres_cell, block_a9a, block_w8a, sci, fmt
 
 NAME = {m: s['label'] for m, s in STY.items()}
 
+def _load_gapdim():
+    import os
+    return (json.load(open('res_i3_dim_gap.json'))
+            if os.path.exists('res_i3_dim_gap.json') else [])
+
+
 G = []
 for p in sorted(glob.glob('shards_gap/*.json')):
+    if 'i3dim' in p:                      # the dimension sweep is a separate table
+        continue
     G += json.load(open(p))
 
 
@@ -82,6 +90,34 @@ for title, blk, _n in BLOCKS:
 json.dump(dict(spread=_sp, cells=_cells, gtol=1e-3),
           open('table_extras_gap.json', 'w'))
 print('wrote table_extras_gap.json')
+
+# ------------------------------------- Table 2: dimension / bandwidth, in the gap
+DIMG = [r for r in _load_gapdim() if r.get('tag') == 'dim']
+if DIMG:
+    lines, dimrows = [], []
+    for d in sorted(set(r['p'] for r in DIMG)):
+        ce = [r for r in DIMG if r['p'] == d and r['method'] == 'hybrid-self']
+        ex = [r for r in DIMG if r['p'] == d and r['method'] == 'exact']
+        cok = [r for r in ce if r.get('scal_gtol')]
+        eok = [r for r in ex if r.get('scal_gtol')]
+        qt = float(np.mean([r['Q_gtol'] / r['T_gtol'] for r in ce if r.get('T_gtol')]))
+        ratio = (float(np.mean([r['scal_gtol'] for r in cok]))
+                 / float(np.mean([r['scal_gtol'] for r in eok]))) if cok and eok else None
+        dimrows.append(dict(p=d, qt=qt, ratio=ratio, periter=(2 + qt) / (d + 2),
+                            T_cert=float(np.mean([r['T_gtol'] for r in cok])),
+                            T_exact=float(np.mean([r['T_gtol'] for r in eok]))))
+        lines.append(' & '.join([
+            str(d), fmt(dimrows[-1]['T_cert'], 3), fmt(dimrows[-1]['T_exact'], 3),
+            '%.3f' % qt, ('--' if ratio is None else sci(ratio, 2)),
+            sci(dimrows[-1]['periter'], 2)]) + '\\\\')
+    open('figures/dimension_table_gap.tex', 'w').write(
+        '\\begin{tabular}{r rr r rr}\n\\hline\n'
+        '$d$ & \\multicolumn{2}{c}{$T$ to tolerance} & $Q_T/T$ & '
+        '\\multicolumn{2}{c}{payload ratio}\\\\\n'
+        ' & certified & Exact-J & & realized & $(2{+}Q_T/T)/(d{+}2)$\\\\\n\\hline\n'
+        + '\n'.join(lines) + '\n\\hline\n\\end{tabular}\n')
+    json.dump(dimrows, open('table_extras_gapdim.json', 'w'))
+    print('wrote figures/dimension_table_gap.tex')
 
 # ------------------------------------------------------------------ comparison
 print('%-26s %-28s %-28s' % ('', 'GAP <= 1e-3 Gap(z0)', 'NRes <= 1e-3'))

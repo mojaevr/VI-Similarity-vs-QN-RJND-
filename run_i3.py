@@ -13,13 +13,14 @@ instrumented as well, because the instance-dependent branch of the minimum in
 """
 import numpy as np, json, time, sys
 
-from core import viji, extragradient
+from core import viji, extragradient, dual_gap
 from problems import PlantedSimilarity
 
 T, REAL, TOLS = 80, 15, [3e-2, 1e-4]
 T_DIM, REAL_DIM, TOL_DIM = 200, 5, [3e-2, 1e-3]
 BETAS_ALL, PS_ALL = [0.02, 0.08, 0.2, 0.4, 0.8], [18, 40, 80, 160, 320]
 BETA_DIM = 0.2
+GAP0 = None                     # Gap(z_0) of the instance currently being run
 T_BND, REAL_BND = 80, 5
 RHOS_ALL, BETAS_BND = [0.08, 0.25, 0.5, 1.0], [0.02, 0.2]
 EG_CAP = 60000
@@ -33,8 +34,16 @@ CFG_DIM = [('exact', dict(refresh=1)),
            ('hybrid-self', dict(model_delta='self'))]
 
 
+GAP = '--gap' in sys.argv
+GTOL = 1e-3
+
+
 def first_at(h, tol):
     return next((r for r in h if r['nres'] <= tol), None)
+
+
+def first_at_gap(h, gtol):
+    return next((r for r in h if r['gap'] <= gtol), None)
 
 
 def rec_of(P, tag, beta, real, name, hh, secs, keep_trace=False, tols=None):
@@ -51,6 +60,15 @@ def rec_of(P, tag, beta, real, name, hh, secs, keep_trace=False, tols=None):
         d['scal_' + key] = r['scal'] if r else None
         d['sync_' + key] = r['sync'] if r else None
         d['jvp_' + key] = r['nJVP'] if r else None
+    if GAP0 is not None:
+        # the same run read in the gap: the section states its tolerance there
+        r = first_at_gap(hh, GTOL * GAP0)
+        d['gap0'] = GAP0
+        d['T_gtol'] = (r['k'] + 1) if r else None
+        d['scal_gtol'] = r['scal'] if r else None
+        d['sync_gtol'] = r['sync'] if r else None
+        d['jvp_gtol'] = r['nJVP'] if r else None
+        d['Q_gtol'] = sum(x.get('q', 0) for x in hh[:r['k'] + 1]) if r else None
     rr = [x['ratio0'] for x in hh if x.get('ratio0', np.nan) == x.get('ratio0', np.nan)]
     d['ratio0_med'] = float(np.median(rr)) if rr else None
     d['q_series'] = [x.get('q', 0) for x in hh]
@@ -95,16 +113,21 @@ def main():
         # every method is run to the same accuracy, so that the payload ratio the
         # bandwidth-factor corollary predicts per iteration can be compared with
         # the realized end-to-end one
-        PS = [int(x) for x in sys.argv[2].split(',')] if len(sys.argv) > 2 else PS_ALL
-        out = sys.argv[3] if len(sys.argv) > 3 else 'res_i3_dim.json'
+        _p = [x for x in sys.argv[1:] if not x.startswith('--')]
+        PS = [int(x) for x in _p[1].split(',')] if len(_p) > 1 else PS_ALL
+        _pos = [x for x in sys.argv[1:] if not x.startswith('--')]
+        out = (_pos[2] if len(_pos) > 2 else
+               ('res_i3_dim_gap.json' if GAP else 'res_i3_dim.json'))
         for p in PS:
             for real in range(REAL_DIM):
                 P = PlantedSimilarity(p=p, M=8, beta=BETA_DIM, seed=300 + real)
+                globals()['GAP0'] = dual_gap(P, P.z0) if GAP else None
                 for name, kw in CFG_DIM:
                     mode = name.split('-')[0]
                     t0 = time.time()
                     hh = viji(P, mode, T_DIM, P.L1, beta=P.beta, Gamma=P.beta, mem=8,
-                              tol=min(TOL_DIM),
+                              tol=(None if GAP else min(TOL_DIM)),
+                              gtol=(GTOL * GAP0 if GAP else None),
                               diag_every=(1 if mode in ('cold', 'hybrid') else 0), **kw)
                     res.append(rec_of(P, 'dim', BETA_DIM, real, name, hh,
                                       time.time() - t0, tols=TOL_DIM))

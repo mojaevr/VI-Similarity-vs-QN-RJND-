@@ -35,6 +35,8 @@ GAP = _load('res_gap.json')
 # Table 1 reporting it come from one computation.
 GTOLR = []
 for _p in sorted(glob.glob('shards_gap/*.json')):
+    if 'i3dim' in _p:                 # the I3 dimension sweep is a separate table
+        continue
     GTOLR += json.load(open(_p))
 GX = (json.load(open('table_extras_gap.json'))
       if os.path.exists('table_extras_gap.json') else {'cells': {}, 'spread': {}})
@@ -802,6 +804,15 @@ _dr = sorted([r for r in _dr if r['ratio']], key=lambda r: r['p'])
 V['DIMPLO'], V['DIMPHI'] = str(_dr[0]['p']), str(_dr[-1]['p'])
 V['DIMRATIOLO'] = pct(_dr[0]['ratio'], 1)
 V['DIMRATIOHI'] = pct(_dr[-1]['ratio'], 2)
+
+# the dimension sweep is read in the gap as well, so Section 6 has one tolerance
+DIMG = json.load(open('table_extras_gapdim.json')) \
+    if os.path.exists('table_extras_gapdim.json') else None
+if DIMG:
+    V['DIMRATIOLO'] = pct(DIMG[0]['ratio'], 1)
+    V['DIMRATIOHI'] = pct(DIMG[-1]['ratio'], 2)
+    V['DIMPLO'], V['DIMPHI'] = str(DIMG[0]['p']), str(DIMG[-1]['p'])
+    V['DIMSPAN'] = num(DIMG[-1]['p'] / DIMG[0]['p'], 0)
 
 # ------------------------------------------------------------------ appendix D
 if VER:
